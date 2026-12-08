@@ -1224,14 +1224,26 @@
   <!-- Firebase & App Logic -->
   <!-- ========================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    // Firebase SDK (app/auth/firestore 버전은 반드시 동일하게 맞춰야 합니다)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     import {
-      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, increment
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // 🔥 우리 학년 Firebase 프로젝트 설정 (christmas-2026)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC83Vhaj6TApC79ALlc-8OlZA_HS2Wjd5I",
+      authDomain: "christmas-2026-8e1a8.firebaseapp.com",
+      projectId: "christmas-2026-8e1a8",
+      storageBucket: "christmas-2026-8e1a8.firebasestorage.app",
+      messagingSenderId: "994059789707",
+      appId: "1:994059789707:web:423de19d3b337810c27b8e"
+    };
 
     const STUDENT_COUNT = 185;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-operation-default';
+    // Firestore 저장 경로: artifacts/{appId}/public/data/{컬렉션}
+    const appId = 'christmas-2026';
 
     let db = null;
     let auth = null;
@@ -1499,31 +1511,29 @@
       const dot = document.getElementById('sync-dot');
       const text = document.getElementById('sync-text');
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          throw new Error('No firebase config');
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
+        // 익명 로그인 (Firebase 콘솔 > Authentication > 로그인 방법 > '익명' 사용 설정 필요)
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
 
         isFirebaseReady = true;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
         text.textContent = '🟢 실시간 연결됨';
         setupListeners();
       } catch (err) {
-        console.warn('로컬 체험 모드로 실행:', err);
+        console.warn('Firebase 연결 실패 → 로컬 체험 모드로 실행:', err);
         isFirebaseReady = false;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        text.textContent = '오프라인 체험 모드';
+        text.textContent = '⚠️ 오프라인 체험 모드 (저장 안 됨)';
+        const code = err?.code || '';
+        if (code.includes('admin-restricted-operation') || code.includes('operation-not-allowed')) {
+          showToast('Firebase 콘솔에서 [익명 로그인]을 켜주세요. 지금은 저장되지 않는 체험 모드입니다.', 'error');
+        } else {
+          showToast('Firebase 연결에 실패했습니다. 지금은 저장되지 않는 체험 모드입니다.', 'error');
+        }
         loadSampleData(false);
       }
     }
@@ -1562,16 +1572,23 @@
                 isInitialLoading = false;
                 scheduleRender('all');
               }
+              // ※ 공유 DB에서는 예시 데이터를 자동으로 넣지 않습니다.
+              //   (여러 선생님이 동시에 처음 접속하면 예시가 중복으로 쌓이는 문제 방지)
+              //   필요하면 사이드바의 [예시 데이터 채우기] 버튼을 한 번만 눌러주세요.
               if (!hasSeeded) {
                 hasSeeded = true;
                 const total = cols.reduce((acc, c) => acc + state[c].length, 0);
-                if (total === 0) loadSampleData(false);
+                if (total === 0) showToast('아직 비어 있는 작전 본부입니다. 첫 일정을 등록해 보세요! 🎄', 'info');
               }
             }
           },
           (err) => {
             console.error(`Snapshot error (${colName}):`, err);
-            showToast('실시간 동기화 중 오류가 발생했습니다.', 'error');
+            if (err?.code === 'permission-denied') {
+              showToast('Firestore 보안 규칙이 읽기를 막고 있습니다. 규칙을 확인해 주세요.', 'error');
+            } else {
+              showToast('실시간 동기화 중 오류가 발생했습니다.', 'error');
+            }
           }
         );
       });
@@ -1650,7 +1667,10 @@
       }
       if (notify) showToast('크리스마스 대작전 예시 데이터를 채웠습니다! 🎄');
     }
-    document.getElementById('load-sample-btn').addEventListener('click', () => loadSampleData(true));
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      if (isFirebaseReady && !confirm('예시 데이터는 7개 반 모든 선생님 화면에 함께 추가되고, 목표 예산도 185만원으로 바뀝니다. 계속할까요?')) return;
+      loadSampleData(true);
+    });
 
     // =========================================================
     // 렌더링 함수들
@@ -2244,7 +2264,8 @@
         btn.addEventListener('click', async () => {
           const item = state.ideas.find(x => x.id === btn.dataset.likeIdea);
           if (!item) return;
-          await dbUpdate('ideas', item.id, { likes: (item.likes || 0) + 1 });
+          // 여러 선생님이 동시에 눌러도 좋아요 수가 누락되지 않도록 서버에서 +1
+          await dbUpdate('ideas', item.id, { likes: isFirebaseReady ? increment(1) : (item.likes || 0) + 1 });
           showToast('👍 좋아요를 눌렀습니다!');
         });
       });
@@ -3809,6 +3830,15 @@
       snowEnabled = !snowEnabled;
       snowLayer.classList.toggle('snow-off', !snowEnabled);
       document.getElementById('snow-btn-text').textContent = snowEnabled ? '눈송이 ON' : '눈송이 OFF';
+    });
+
+    // 저장 실패(권한 거부·네트워크 오류 등)를 조용히 넘기지 않고 알려주기
+    window.addEventListener('unhandledrejection', (e) => {
+      const code = e.reason?.code || '';
+      console.error('저장 오류:', e.reason);
+      showToast(code === 'permission-denied'
+        ? '저장 권한이 없습니다. Firestore 보안 규칙을 확인해 주세요.'
+        : '저장 중 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.', 'error');
     });
 
     // 앱 시작
