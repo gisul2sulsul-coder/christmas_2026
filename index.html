@@ -1,0 +1,3823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>크리스마스 대작전 🎄 - 2학년 185명 행복 배달 본부</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (엑셀 .xlsx/.xls/.csv 업로드 및 양식 다운로드) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Jua (타이틀) & Noto Sans KR (본문) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              DEFAULT: '#0f3d2e',
+              light: '#14532d',
+              dark: '#09261d',
+            },
+            santa: {
+              DEFAULT: '#b91c1c',
+              light: '#dc2626',
+              dark: '#991b1b',
+            },
+            xmasgold: {
+              DEFAULT: '#f59e0b',
+              light: '#fbbf24',
+              soft: '#fef3c7',
+            },
+            snow: {
+              DEFAULT: '#fffdf7',
+              warm: '#f7f1e5',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Jua"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 스크롤바 생성/소멸로 인한 화면 너비 변동 및 깜빡임 방지 */
+    html {
+      overflow-y: scroll;
+    }
+
+    body {
+      background-color: #fffdf7;
+      color: #1f2937;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 순수 CSS SVG 눈송이 레이어 (Canvas 고속 재그리기 제거로 화면 깜빡임 원천 차단) */
+    #snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+    #snow-layer.snow-off {
+      display: none;
+    }
+    .snowflake-wrap {
+      position: absolute;
+      top: -36px;
+      animation-name: snow-fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .snowflake-spin {
+      display: block;
+      width: 100%;
+      height: 100%;
+      animation-name: snow-sway;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
+    @keyframes snow-fall {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(112vh); }
+    }
+    @keyframes snow-sway {
+      0% { transform: translateX(-14px) rotate(0deg); }
+      100% { transform: translateX(14px) rotate(160deg); }
+    }
+
+    /* 상단 크리스마스 알전구 가랜드 (깜빡임 없는 은은한 고정 점등) */
+    .fairy-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      height: 26px;
+      background: linear-gradient(180deg, #09261d 0%, rgba(9, 38, 29, 0.94) 75%, transparent 100%);
+      overflow: hidden;
+      position: relative;
+      z-index: 20;
+    }
+    .fairy-wire {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #1f2937;
+    }
+    .bulb {
+      width: 10px;
+      height: 15px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 6px;
+      position: relative;
+      transition: opacity 0.25s ease;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 5px;
+      background: #374151;
+      border-radius: 2px 2px 0 0;
+    }
+    .bulb-red { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.65); }
+    .bulb-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.65); }
+    .bulb-green { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.65); }
+    .bulb-blue { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.65); }
+
+    .lights-off .bulb {
+      opacity: 0.25;
+      box-shadow: none;
+    }
+
+    /* 캔디케인 스트라이프 프로그레스 바 (지속적 배경 리페인트 제거로 화면 안정화) */
+    .candy-cane-bar {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 10px,
+        #ffffff 10px,
+        #ffffff 20px
+      );
+      background-size: 28px 28px;
+    }
+
+    /* 코르크보드 느낌의 포스트잇 배경 */
+    .cork-board {
+      background-color: #f3e5cf;
+      background-image: radial-gradient(rgba(180, 130, 80, 0.16) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+    }
+
+    /* 포스트잇 스타일 */
+    .sticky-note {
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .sticky-note:hover {
+      transform: translateY(-4px) rotate(0deg) !important;
+      box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.14);
+      z-index: 10;
+    }
+    .sticky-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 68px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 사용 완료 도장 스탬프 */
+    .used-stamp {
+      transform: rotate(-11deg);
+      border: 2.5px solid #b91c1c;
+      color: #b91c1c;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 3px 8px rgba(185, 28, 28, 0.22);
+    }
+
+    /* 스크롤바 커스텀 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f7f1e5; }
+    ::-webkit-scrollbar-thumb { background: #14532d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0f3d2e; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-snow">
+
+  <!-- 순수 CSS SVG 눈 결정 & 눈꽃 & 눈송이 오버레이 -->
+  <div id="snow-layer" aria-hidden="true"></div>
+
+  <!-- 상단 크리스마스 알전구 가랜드 (비고정 자연 배치로 Sticky 합성 충돌 차단) -->
+  <div id="fairy-lights-bar" class="fairy-lights w-full shrink-0" aria-hidden="true">
+    <div class="fairy-wire"></div>
+    <!-- JS로 전구 생성 -->
+  </div>
+
+  <!-- 모바일 상단 바 (lg 미만에서만 표시) -->
+  <header class="lg:hidden bg-pine text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40 border-b-2 border-xmasgold">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-lg" aria-label="메뉴 열기">☰</button>
+      <div>
+        <h1 class="font-display text-lg text-xmasgold-light leading-tight">🎄 크리스마스 대작전</h1>
+        <p class="text-[11px] text-emerald-100/80">중2 전교생 185명 · 7개 학급</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="mobile-dday" class="px-2.5 py-1 rounded-full bg-santa text-white text-xs font-bold border border-xmasgold/60">D-Day</span>
+    </div>
+  </header>
+
+  <!-- 모바일 사이드바 백드롭 -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- 전체 앱 레이아웃 (좌측 고정 사이드바 + 우측 넓은 작업 영역) -->
+  <div class="flex-1 flex min-h-[calc(100vh-26px)] relative z-10">
+
+    <!-- ========================================================= -->
+    <!-- 좌측 고정 사이드바 (272px) -->
+    <!-- ========================================================= -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-[272px] shrink-0 bg-gradient-to-b from-pine-dark via-pine to-pine-light text-white flex flex-col justify-between shadow-2xl border-r-4 border-xmasgold/80 transform -translate-x-full lg:transform-none transition-transform duration-200 overflow-y-auto">
+      <div class="p-4 space-y-4">
+        <!-- 타이틀 배지 -->
+        <div class="relative bg-white/10 rounded-2xl p-3.5 border border-xmasgold/50 shadow-inner">
+          <button id="close-sidebar-btn" type="button" class="lg:hidden absolute top-2 right-2 text-white/70 hover:text-white text-sm px-2 py-1">✕</button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-santa flex items-center justify-center text-2xl shadow-md border border-xmasgold/70 shrink-0">🎄</div>
+            <div>
+              <h1 class="font-display text-xl text-xmasgold-light tracking-wide leading-tight">크리스마스 대작전</h1>
+              <p class="text-[11px] text-emerald-100/85 mt-0.5">중2 전교생 185명 · 7개 학급 본부</p>
+            </div>
+          </div>
+
+          <!-- D-Day & 실시간 동기화 상태 -->
+          <div class="mt-3 pt-2.5 border-t border-white/15 space-y-2">
+            <div class="bg-santa/90 px-3 py-2 rounded-xl border border-xmasgold/60 shadow-xs">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-xmasgold-light">🎅 2026.12.24(목)</span>
+                <span id="sidebar-dday" class="px-2 py-0.5 rounded-full bg-black/25 text-white text-xs font-extrabold">D-17</span>
+              </div>
+              <p class="text-[11px] text-red-100 font-semibold mt-0.5">크리스마스 대작전 본 행사</p>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 text-[11px] font-medium text-emerald-100">
+              <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="sync-text">연결 중...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 내 담당 표시 (작성자 자동 입력) -->
+        <div class="bg-black/20 rounded-2xl p-3 border border-white/10 space-y-1.5">
+          <label for="my-identity-select" class="text-[11px] font-bold text-xmasgold-light flex items-center gap-1">
+            <span>👩‍🏫</span> 내 담당 표시 (작성자 자동 입력)
+          </label>
+          <select id="my-identity-select" class="w-full px-2.5 py-1.5 rounded-xl bg-white/95 text-gray-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-xmasgold">
+            <option value="">선택 안 함 (직접 입력)</option>
+            <option value="2-1 담임">2학년 1반 담임</option>
+            <option value="2-2 담임">2학년 2반 담임</option>
+            <option value="2-3 담임">2학년 3반 담임</option>
+            <option value="2-4 담임">2학년 4반 담임</option>
+            <option value="2-5 담임">2학년 5반 담임</option>
+            <option value="2-6 담임">2학년 6반 담임</option>
+            <option value="2-7 담임">2학년 7반 담임</option>
+            <option value="학년부장">2학년 학년부장</option>
+            <option value="__custom__">✏️ 이름 직접 입력...</option>
+          </select>
+          <input type="text" id="my-identity-custom" placeholder="예: 2-3 박선생님" class="hidden w-full px-2.5 py-1.5 rounded-xl bg-white/95 text-gray-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-xmasgold" />
+        </div>
+
+        <!-- 4개 메인 탭 네비게이션 -->
+        <nav class="space-y-1.5" role="tablist" aria-label="메인 메뉴">
+          <button type="button" data-tab="hq" class="nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition bg-santa text-white shadow-md border border-xmasgold/60">
+            <span class="flex items-center gap-2.5">
+              <span class="text-lg">🎅</span>
+              <span>작전 본부</span>
+            </span>
+            <span id="badge-hq" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-black/25 text-xmasgold-light">0</span>
+          </button>
+
+          <button type="button" data-tab="gifts" class="nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition text-emerald-100 hover:bg-white/10 border border-transparent">
+            <span class="flex items-center gap-2.5">
+              <span class="text-lg">🎁</span>
+              <span>선물 구매 (3팀)</span>
+            </span>
+            <span id="badge-gifts" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15 text-white">0</span>
+          </button>
+
+          <button type="button" data-tab="letters" class="nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition text-emerald-100 hover:bg-white/10 border border-transparent">
+            <span class="flex items-center gap-2.5">
+              <span class="text-lg">💌</span>
+              <span>편지 문구 포스트잇</span>
+            </span>
+            <span id="badge-letters" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15 text-white">0</span>
+          </button>
+
+          <button type="button" data-tab="ideas" class="nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition text-emerald-100 hover:bg-white/10 border border-transparent">
+            <span class="flex items-center gap-2.5">
+              <span class="text-lg">💡</span>
+              <span>행사 아이디어 보드</span>
+            </span>
+            <span id="badge-ideas" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15 text-white">0</span>
+          </button>
+        </nav>
+
+        <!-- 사이드바 실시간 요약 미니 대시보드 -->
+        <div class="bg-white/10 rounded-2xl p-3.5 border border-white/15 space-y-2.5">
+          <p class="text-[11px] font-bold text-xmasgold-light uppercase tracking-wider flex items-center gap-1">
+            <span>✨</span> 실시간 요약
+          </p>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-100/80">총 선물 구매액</span>
+            <span id="mini-gift-total" class="font-extrabold text-white">0원</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-100/80">185명 1인당 평균</span>
+            <span id="mini-gift-avg" class="font-extrabold text-xmasgold-light">0원</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-100/80">미사용 편지 문구</span>
+            <span id="mini-letter-unused" class="font-extrabold text-emerald-300">0개</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사이드바 하단 효과 토글 & 샘플 버튼 -->
+      <div class="p-4 pt-2 border-t border-white/10 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="toggle-snow-btn" type="button" class="flex items-center justify-center gap-1 bg-white/15 hover:bg-white/25 active:scale-95 transition py-2 px-2 rounded-xl text-[11px] font-bold border border-white/15">
+            <span>❄️</span>
+            <span id="snow-btn-text">눈송이 ON</span>
+          </button>
+          <button id="toggle-lights-btn" type="button" class="flex items-center justify-center gap-1 bg-white/15 hover:bg-white/25 active:scale-95 transition py-2 px-2 rounded-xl text-[11px] font-bold border border-white/15">
+            <span>🎄</span>
+            <span id="lights-btn-text">전구 ON</span>
+          </button>
+        </div>
+        <button id="load-sample-btn" type="button" class="w-full flex items-center justify-center gap-1.5 bg-xmasgold hover:bg-xmasgold-light text-pine-dark font-extrabold py-2 rounded-xl text-xs shadow-sm active:scale-95 transition">
+          <span>🎁</span> 예시 데이터 채우기
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- 우측 넓은 메인 작업 영역 -->
+    <!-- ========================================================= -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+
+      <!-- ======================================================= -->
+      <!-- TAB 1: 🎅 작전 본부 (PC 와이드 가로 분할 + 12월 달력) -->
+      <!-- ======================================================= -->
+      <section id="tab-hq" class="tab-panel space-y-5">
+        <!-- 탭 헤더 + 핵심 지표 요약 바 -->
+        <div class="bg-gradient-to-r from-pine via-pine-light to-pine text-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-xmasgold/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🎅</span>
+              <h2 class="font-display text-2xl sm:text-3xl text-xmasgold-light tracking-wide">작전 본부 · 12월 대작전 상황실</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5">2026년 12월 24일(목) 크리스마스 대작전을 위해 7개 학급과 학년부가 실시간으로 일정을 맞춥니다! ❄️</p>
+          </div>
+          <!-- 컴팩트 실시간 요약 칩 4개 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+            <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-emerald-200 font-semibold">👩‍🏫 역할 완료</p>
+              <p id="hq-stat-roles" class="text-base font-extrabold text-white">0%</p>
+              <p id="hq-stat-roles-sub" class="text-[10px] text-emerald-100/80">0 / 0건</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-red-200 font-semibold">✉️ 편지지 준비</p>
+              <p id="hq-stat-chk" class="text-base font-extrabold text-xmasgold-light">0%</p>
+              <p id="hq-stat-chk-sub" class="text-[10px] text-emerald-100/80">0 / 0건</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-amber-200 font-semibold">🎁 선물 집행</p>
+              <p id="hq-stat-gift" class="text-base font-extrabold text-white truncate">0원</p>
+              <p id="hq-stat-gift-sub" class="text-[10px] text-emerald-100/80">1인당 0원</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/15">
+              <p class="text-[10px] text-purple-200 font-semibold">💡 채택 아이디어</p>
+              <p id="hq-stat-idea" class="text-base font-extrabold text-white">0건</p>
+              <p id="hq-stat-idea-sub" class="text-[10px] text-emerald-100/80">전체 0건</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- [상단 영역] 가로 2단 분할 (좌 62% 달력 : 우 38% 체크리스트+공지) -->
+        <!-- ===================================================== -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+          <!-- 좌측 메인 보드 (8 cols ≈ 66%): 📅 2026년 12월 작전 달력 -->
+          <div class="xl:col-span-8 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-xmasgold/40 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h3 class="font-display text-xl sm:text-2xl text-pine flex items-center gap-2">
+                  <span>📅</span> 2026년 12월 작전 달력
+                </h3>
+                <p class="text-xs text-gray-500">날짜를 클릭하면 일정을 바로 추가·수정·삭제할 수 있습니다. (실시간 공유)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🎁 선물</span>
+                  <span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">💌 편지</span>
+                  <span class="px-2 py-0.5 rounded-full bg-red-100 text-santa">🎄 행사</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📢 회의</span>
+                </div>
+                <button id="open-event-modal-btn" type="button" class="inline-flex items-center gap-1 bg-santa hover:bg-santa-light text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm active:scale-95 transition">
+                  <span>＋</span> 일정 추가
+                </button>
+              </div>
+            </div>
+
+            <!-- 요일 헤더 -->
+            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-extrabold pb-1 border-b border-amber-900/10">
+              <div class="text-santa">일</div>
+              <div class="text-gray-600">월</div>
+              <div class="text-gray-600">화</div>
+              <div class="text-gray-600">수</div>
+              <div class="text-gray-600">목</div>
+              <div class="text-gray-600">금</div>
+              <div class="text-blue-600">토</div>
+            </div>
+
+            <!-- 2026년 12월 달력 그리드 (JS 렌더링) -->
+            <div id="december-calendar-grid" class="grid grid-cols-7 gap-1.5">
+              <!-- JS로 12월 1일(화) ~ 31일(목) 생성 -->
+            </div>
+          </div>
+
+          <!-- 우측 보조 보드 (4 cols ≈ 34%): 세로 2단 스택 (편지지 체크리스트 + 한 줄 공지) -->
+          <div class="xl:col-span-4 space-y-5">
+
+            <!-- 상단 카드: 편지지 제작 체크리스트 -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-900/10 space-y-3.5">
+              <div>
+                <h3 class="font-display text-xl text-santa flex items-center gap-2">
+                  <span>✉️</span> 편지지 제작 체크리스트
+                </h3>
+                <p class="text-xs text-gray-500 mt-0.5">전교생 185부 편지지 제작 및 배부 진행률</p>
+              </div>
+
+              <!-- 캔디케인 진행률 바 -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-santa">준비 진행률</span>
+                  <span id="chk-progress-text" class="text-pine">0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden border border-red-200">
+                  <div id="chk-progress-bar" class="h-full candy-cane-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- 체크리스트 추가 폼 -->
+              <form id="checklist-form" class="flex flex-col gap-2 bg-snow-warm/70 p-2.5 rounded-2xl border border-amber-900/10">
+                <input type="text" id="chk-title" required placeholder="할 일 (예: 전교생 185부 컬러 인쇄)" class="w-full px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-santa" />
+                <div class="flex gap-2">
+                  <input type="text" id="chk-owner" placeholder="담당자" class="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-santa" />
+                  <button type="submit" class="bg-santa hover:bg-santa-light text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-sm active:scale-95 transition shrink-0">
+                    ＋ 추가
+                  </button>
+                </div>
+              </form>
+
+              <div id="checklist-list" class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+                <!-- JS 렌더링 -->
+              </div>
+              <div id="checklist-empty" class="hidden text-center py-5 text-gray-400 text-xs">
+                등록된 체크리스트가 없습니다.
+              </div>
+            </div>
+
+            <!-- 하단 카드: 작전 본부 실시간 한 줄 공지 -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-xmasgold/50 space-y-3">
+              <h3 class="font-display text-lg text-pine flex items-center gap-2">
+                <span>📢</span> 작전 본부 실시간 한 줄 공지
+              </h3>
+              <form id="notice-form" class="flex gap-2">
+                <input type="text" id="notice-text" required placeholder="선생님들께 남길 긴급 공지나 메모..." class="flex-1 px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-xmasgold" />
+                <button type="submit" class="bg-pine hover:bg-pine-light text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 active:scale-95 transition">등록</button>
+              </form>
+              <div id="notices-list" class="space-y-2 max-h-[190px] overflow-y-auto pr-1">
+                <!-- JS 렌더링 -->
+              </div>
+              <div id="notices-empty" class="hidden text-center py-4 text-gray-400 text-xs">
+                아직 등록된 공지가 없습니다.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- [하단 영역] 가로 전체 와이드 4열 x 2행 보드 (학급별 역할 분담) -->
+        <!-- ===================================================== -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-900/10 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl sm:text-2xl text-pine flex items-center gap-2">
+                <span>📋</span> 학급별 역할 분담 보드 (2-1 ~ 2-7반 & 학년부)
+              </h3>
+              <p class="text-xs text-gray-500">상태 배지를 클릭하면 [준비중 → 진행중 → 완료]로 즉시 전환되며, PC에서 4열 × 2행으로 한눈에 비교할 수 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="open-role-modal-btn" type="button" class="inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm active:scale-95 transition">
+                <span>＋</span> 역할 추가
+              </button>
+            </div>
+          </div>
+
+          <!-- 학급별 필터 -->
+          <div id="role-class-filters" class="flex flex-wrap gap-1.5">
+            <button type="button" data-role-filter="전체" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-pine text-white">전체 (8개 반/부)</button>
+            <button type="button" data-role-filter="2-1" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-1</button>
+            <button type="button" data-role-filter="2-2" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-2</button>
+            <button type="button" data-role-filter="2-3" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-3</button>
+            <button type="button" data-role-filter="2-4" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-4</button>
+            <button type="button" data-role-filter="2-5" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-5</button>
+            <button type="button" data-role-filter="2-6" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-6</button>
+            <button type="button" data-role-filter="2-7" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">2-7</button>
+            <button type="button" data-role-filter="학년부" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">학년부</button>
+          </div>
+
+          <!-- PC 가로 4열 x 2행 그리드 -->
+          <div id="roles-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <!-- JS 렌더링 -->
+          </div>
+          <div id="roles-empty" class="hidden text-center py-10 text-gray-400 text-sm border border-dashed border-gray-200 rounded-2xl">
+            해당 학급에 등록된 역할이 없습니다.
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 2: 🎁 선물 구매 (PC 3단 병렬 분할) -->
+      <!-- ======================================================= -->
+      <section id="tab-gifts" class="tab-panel hidden space-y-6">
+        <!-- 상단 예산 통합 대시보드 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-xmasgold/50 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl text-pine flex items-center gap-2">
+                <span>🎁</span> 선물 구매 3개 팀 통합 예산실
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-500 mt-0.5">생필품·학용품·식품 팀별 구매 내역이 실시간으로 합산되어 185명 1인당 평균액이 자동 계산됩니다.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- 목표 총 예산 설정 -->
+              <div class="flex items-center gap-1.5 bg-snow-warm px-3 py-2 rounded-2xl border border-amber-900/15">
+                <label for="budget-input" class="text-xs font-bold text-pine whitespace-nowrap">🎯 목표 예산:</label>
+                <input type="number" id="budget-input" min="0" step="10000" value="1850000" class="w-28 sm:w-32 px-2 py-1 rounded-lg border border-gray-300 bg-white text-sm font-extrabold text-right focus:outline-none focus:ring-2 focus:ring-pine" />
+                <span class="text-xs font-bold text-gray-600">원</span>
+                <button id="save-budget-btn" type="button" class="bg-pine hover:bg-pine-light text-white text-xs font-bold px-2.5 py-1.5 rounded-lg active:scale-95 transition">저장</button>
+              </div>
+
+              <!-- CSV 다운로드 버튼 -->
+              <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2.5 rounded-2xl text-xs shadow-sm active:scale-95 transition">
+                <span>📥</span> 엑셀(CSV) 다운로드
+              </button>
+            </div>
+          </div>
+
+          <!-- 핵심 숫자 카드 3개 + 팀별 요약 칩 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-red-50/80 border-2 border-santa/30 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-santa">💰 전체 총 합계 금액</p>
+                <p id="gift-sum-total" class="text-2xl sm:text-3xl font-extrabold text-santa mt-1">0원</p>
+              </div>
+              <span class="text-3xl">🎅</span>
+            </div>
+
+            <div class="bg-pine text-white rounded-2xl p-4 flex items-center justify-between border border-xmasgold/50">
+              <div>
+                <p class="text-xs font-semibold text-emerald-200">👤 185명 기준 1인당 평균</p>
+                <p id="gift-sum-avg" class="text-2xl sm:text-3xl font-extrabold text-xmasgold-light mt-1">0원</p>
+              </div>
+              <span class="text-3xl">🎄</span>
+            </div>
+
+            <div class="bg-snow-warm rounded-2xl p-4 flex flex-col justify-center gap-1.5 border border-amber-900/10">
+              <div class="flex justify-between items-center text-xs font-bold">
+                <span id="budget-pct-label" class="text-gray-700">예산 집행률 0%</span>
+                <span id="budget-remain-label" class="text-pine">잔액 0원</span>
+              </div>
+              <div class="w-full h-4 bg-white rounded-full overflow-hidden border border-red-200 shadow-inner">
+                <div id="budget-progress-bar" class="h-full candy-cane-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-bold">
+                <span id="chip-living" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🧴 생필품 0원</span>
+                <span id="chip-stationery" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">✏️ 학용품 0원</span>
+                <span id="chip-food" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🍪 식품 0원</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 본문: PC 3단 병렬 분할 (생필품 | 학용품 | 식품) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+
+          <!-- 1열: 생필품 팀 -->
+          <div class="bg-white rounded-3xl shadow-sm border-2 border-emerald-200 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-700 text-white p-4 flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-xl flex items-center gap-1.5"><span>🧴</span> 생필품 팀</h3>
+                <p class="text-xs text-emerald-100 mt-0.5"><span id="col-count-living">0</span>개 품목 · 소계 <strong id="col-sum-living" class="text-xmasgold-light">0원</strong></p>
+              </div>
+              <button type="button" data-open-gift-add="생필품 팀" class="bg-white text-emerald-900 hover:bg-xmasgold-soft font-extrabold text-xs px-3 py-2 rounded-xl shadow-xs active:scale-95 transition">
+                ＋ 상품 추가
+              </button>
+            </div>
+            <div id="gift-col-living" class="p-3.5 space-y-3 min-h-[260px] bg-emerald-50/20">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 2열: 학용품 팀 -->
+          <div class="bg-white rounded-3xl shadow-sm border-2 border-blue-200 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-blue-800 to-blue-700 text-white p-4 flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-xl flex items-center gap-1.5"><span>✏️</span> 학용품 팀</h3>
+                <p class="text-xs text-blue-100 mt-0.5"><span id="col-count-stationery">0</span>개 품목 · 소계 <strong id="col-sum-stationery" class="text-xmasgold-light">0원</strong></p>
+              </div>
+              <button type="button" data-open-gift-add="학용품 팀" class="bg-white text-blue-900 hover:bg-xmasgold-soft font-extrabold text-xs px-3 py-2 rounded-xl shadow-xs active:scale-95 transition">
+                ＋ 상품 추가
+              </button>
+            </div>
+            <div id="gift-col-stationery" class="p-3.5 space-y-3 min-h-[260px] bg-blue-50/20">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 3열: 식품 팀 -->
+          <div class="bg-white rounded-3xl shadow-sm border-2 border-amber-200 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-amber-700 to-amber-600 text-white p-4 flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-xl flex items-center gap-1.5"><span>🍪</span> 식품 팀</h3>
+                <p class="text-xs text-amber-100 mt-0.5"><span id="col-count-food">0</span>개 품목 · 소계 <strong id="col-sum-food" class="text-white">0원</strong></p>
+              </div>
+              <button type="button" data-open-gift-add="식품 팀" class="bg-white text-amber-900 hover:bg-xmasgold-soft font-extrabold text-xs px-3 py-2 rounded-xl shadow-xs active:scale-95 transition">
+                ＋ 상품 추가
+              </button>
+            </div>
+            <div id="gift-col-food" class="p-3.5 space-y-3 min-h-[260px] bg-amber-50/20">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 3: 💌 편지 문구 포스트잇 (코르크보드 3~4열 그리드) -->
+      <!-- ======================================================= -->
+      <section id="tab-letters" class="tab-panel hidden space-y-5">
+        <!-- 상단 작성 & 필터 바 -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-xmasgold/50 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl text-pine flex items-center gap-2">
+                <span>💌</span> 따뜻한 편지 문구 포스트잇 보드
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-500">직접 작성하거나 <strong>AI 자동 생성 · 엑셀 업로드</strong>로 랜덤 색상의 포스트잇을 게시해 보세요! 사용한 문구는 체크해 <strong>'✅ 사용 완료'</strong> 도장을 찍어주세요.</p>
+            </div>
+            <!-- AI 자동 생성 & 엑셀 업로드 버튼 -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="open-ai-letter-btn" type="button" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-santa to-xmasgold hover:brightness-105 text-white font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm shadow-sm active:scale-95 transition">
+                <span>✨</span> AI 문구 자동 생성
+              </button>
+              <button id="open-excel-upload-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2.5 rounded-2xl text-xs shadow-sm active:scale-95 transition">
+                <span>📊</span> 엑셀 일괄 업로드
+              </button>
+              <button id="download-letter-template-btn" type="button" class="inline-flex items-center gap-1.5 bg-snow-warm hover:bg-amber-100 text-pine font-bold px-3 py-2.5 rounded-2xl text-xs border border-amber-900/15 active:scale-95 transition">
+                <span>📥</span> 엑셀 양식
+              </button>
+            </div>
+          </div>
+
+          <!-- 빠른 개별 작성 폼 -->
+          <form id="letter-form" class="bg-snow-warm/80 rounded-2xl p-4 border border-amber-900/10 space-y-3">
+            <textarea id="letter-content" required rows="2" placeholder="선생님이 직접 따뜻한 크리스마스 편지 문구를 적거나, 아래 [✨ 1개 자동 추천]을 눌러보세요! 🎄✨" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-pine resize-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select id="letter-mood" class="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pine">
+                  <option value="따뜻함">🧣 따뜻함 & 감동</option>
+                  <option value="응원">💪 격려 & 새 학년 응원</option>
+                  <option value="명언·격언">📖 명언 & 격언</option>
+                  <option value="크리스마스">🎄 크리스마스 감성</option>
+                </select>
+                <input type="text" id="letter-author" placeholder="작성자" class="w-36 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-pine" />
+                <!-- 파스텔 색상 선택 (랜덤 포함) -->
+                <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-gray-200">
+                  <span class="text-[11px] font-bold text-gray-500">색상:</span>
+                  <button type="button" data-color="random" title="랜덤 색상" class="color-dot px-2 h-5 rounded-full bg-gradient-to-r from-[#FFF7CC] via-[#FCE7F3] to-[#E0F2FE] text-[10px] font-extrabold text-pine border-2 border-pine scale-105 transition flex items-center justify-center">🎲 랜덤</button>
+                  <button type="button" data-color="lemon" title="레몬" class="color-dot w-5 h-5 rounded-full bg-[#FFF7CC] border-2 border-transparent hover:scale-110 transition"></button>
+                  <button type="button" data-color="mint" title="민트" class="color-dot w-5 h-5 rounded-full bg-[#DCFCE7] border-2 border-transparent hover:scale-110 transition"></button>
+                  <button type="button" data-color="peach" title="피치" class="color-dot w-5 h-5 rounded-full bg-[#FFEDD5] border-2 border-transparent hover:scale-110 transition"></button>
+                  <button type="button" data-color="pink" title="핑크" class="color-dot w-5 h-5 rounded-full bg-[#FCE7F3] border-2 border-transparent hover:scale-110 transition"></button>
+                  <button type="button" data-color="sky" title="스카이" class="color-dot w-5 h-5 rounded-full bg-[#E0F2FE] border-2 border-transparent hover:scale-110 transition"></button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="ai-single-suggest-btn" class="bg-white hover:bg-amber-50 text-pine font-bold px-3.5 py-2.5 rounded-xl text-xs border border-amber-300 shadow-xs active:scale-95 transition">
+                  ✨ 1개 자동 추천
+                </button>
+                <button type="submit" class="bg-santa hover:bg-santa-light text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm active:scale-95 transition">
+                  📌 포스트잇 붙이기
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- 필터 & 검색 바 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-letter-filter="전체" class="letter-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pine text-white shadow-xs">전체 보기</button>
+              <button type="button" data-letter-filter="미사용" class="letter-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">📝 미사용 문구</button>
+              <button type="button" data-letter-filter="사용완료" class="letter-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100">✅ 사용 완료</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="letter-search" placeholder="🔍 문구 또는 작성자 검색..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-pine" />
+              <span id="letter-count-label" class="text-xs font-bold text-gray-500 whitespace-nowrap">0개</span>
+            </div>
+          </div>
+
+          <!-- 일괄 선택 & 일괄 삭제 바 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-amber-900/10">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer bg-snow-warm hover:bg-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 border border-amber-900/10 transition">
+                <input type="checkbox" id="letter-select-all-chk" class="w-4 h-4 accent-santa rounded cursor-pointer" />
+                <span>현재 목록 전체 선택</span>
+              </label>
+              <button type="button" id="letter-clear-selection-btn" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
+                선택 해제
+              </button>
+              <span id="letter-selected-info" class="text-xs font-semibold text-gray-500">포스트잇 왼쪽 위 [선택] 체크박스로 여러 장을 골라 한 번에 삭제할 수 있어요.</span>
+            </div>
+            <button type="button" id="letter-bulk-delete-btn" disabled class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-santa hover:bg-santa-light disabled:opacity-35 disabled:cursor-not-allowed shadow-xs active:scale-95 transition">
+              <span>🗑️</span>
+              <span id="letter-bulk-delete-text">선택 삭제 (0)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 코르크보드 포스트잇 그리드 (3~4열) -->
+        <div class="cork-board rounded-3xl p-5 sm:p-6 border-4 border-amber-900/20 shadow-inner min-h-[420px]">
+          <div id="letters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 pt-2">
+            <!-- JS 렌더링 -->
+          </div>
+          <div id="letters-empty" class="hidden bg-white/80 rounded-2xl py-16 text-center text-gray-500 text-sm">
+            표시할 편지 문구가 없습니다. 위 입력창에서 따뜻한 문구를 붙여보세요! 💌
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 4: 💡 행사 아이디어 보드 (좌측 제안 패널 + 우측 그리드) -->
+      <!-- ======================================================= -->
+      <section id="tab-ideas" class="tab-panel hidden space-y-6">
+        <!-- 헤더 -->
+        <div class="bg-gradient-to-r from-santa-dark via-santa to-santa-light text-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-xmasgold/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl text-xmasgold-light flex items-center gap-2">
+              <span>💡</span> 크리스마스 행사 아이디어 보드
+            </h2>
+            <p class="text-xs sm:text-sm text-red-100 mt-1">전교생 185명이 함께 즐길 활동을 자유롭게 제안하고 '👍 좋아요'로 투표해 보세요!</p>
+          </div>
+        </div>
+
+        <!-- PC 좌측 제안 패널(4 cols) + 우측 아이디어 그리드(8 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- 좌측 제안 폼 -->
+          <div class="xl:col-span-4 bg-white rounded-3xl p-5 shadow-sm border border-amber-900/10 xl:sticky xl:top-10 space-y-4">
+            <h3 class="font-display text-xl text-pine flex items-center gap-1.5">
+              <span>✨</span> 새 아이디어 제안하기
+            </h3>
+            <form id="idea-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">아이디어 제목</label>
+                <input type="text" id="idea-title" required placeholder="예: 복도 산타 포토존 & 즉석사진" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pine" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">활동 상세 설명</label>
+                <textarea id="idea-desc" required rows="3" placeholder="진행 방식과 기대 효과를 적어주세요." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pine resize-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">예상 소요 시간 / 준비물</label>
+                <input type="text" id="idea-prep" placeholder="예: 점심시간 30분 / 산타모자, 즉석카메라" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pine" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-gray-600 mb-1">제안자</label>
+                  <input type="text" id="idea-author" placeholder="예: 2-7 담임" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pine" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-600 mb-1">초기 상태</label>
+                  <select id="idea-status" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold">
+                    <option value="논의중">💬 논의중</option>
+                    <option value="검토중">🔍 검토중</option>
+                    <option value="채택됨">🎉 채택됨</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-pine hover:bg-pine-light text-white font-bold py-2.5 rounded-xl text-sm shadow-sm active:scale-95 transition">
+                🎄 아이디어 등록하기
+              </button>
+            </form>
+          </div>
+
+          <!-- 우측 카드 그리드 -->
+          <div class="xl:col-span-8 space-y-4">
+            <!-- 상태 필터 & 정렬 -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-900/10 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-idea-filter="전체" class="idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pine text-white">전체</button>
+                <button type="button" data-idea-filter="논의중" class="idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700">💬 논의중</button>
+                <button type="button" data-idea-filter="검토중" class="idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700">🔍 검토중</button>
+                <button type="button" data-idea-filter="채택됨" class="idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700">🎉 채택됨</button>
+              </div>
+              <select id="idea-sort" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold bg-snow-warm focus:outline-none">
+                <option value="popular">👍 인기순 정렬</option>
+                <option value="latest">🕒 최신순 정렬</option>
+              </select>
+            </div>
+
+            <div id="ideas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- JS 렌더링 -->
+            </div>
+            <div id="ideas-empty" class="hidden bg-white rounded-3xl py-14 text-center text-gray-400 text-sm border border-dashed border-gray-300">
+              해당 상태의 아이디어가 없습니다. 좌측에서 새 아이디어를 제안해 보세요! 💡
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 커스텀 모달들 -->
+  <!-- ========================================================= -->
+
+  <!-- 1. 역할 추가/수정 모달 -->
+  <div id="role-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-xmasgold/50">
+      <h3 id="role-modal-title" class="font-display text-xl text-pine mb-4">👩‍🏫 역할 분담 추가</h3>
+      <form id="role-modal-form" class="space-y-3">
+        <input type="hidden" id="role-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">담당 학급</label>
+            <select id="role-class" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+              <option value="2-1">2학년 1반</option>
+              <option value="2-2">2학년 2반</option>
+              <option value="2-3">2학년 3반</option>
+              <option value="2-4">2학년 4반</option>
+              <option value="2-5">2학년 5반</option>
+              <option value="2-6">2학년 6반</option>
+              <option value="2-7">2학년 7반</option>
+              <option value="학년부">학년부 / 공통</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">담당 선생님</label>
+            <input type="text" id="role-teacher" required placeholder="예: 김민수 선생님" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">맡은 업무</label>
+          <input type="text" id="role-task" required placeholder="예: 생필품 팀장 · 수면양말 185켤레 발주" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">마감일</label>
+            <input type="date" id="role-due" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">진행 상태</label>
+            <select id="role-status" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+              <option value="준비중">⏳ 준비중</option>
+              <option value="진행중">🔥 진행중</option>
+              <option value="완료">✅ 완료</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('role-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-pine hover:bg-pine-light">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1-B. 12월 달력 일정 추가/수정 모달 -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-xmasgold/60 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="event-modal-title" class="font-display text-xl text-pine">📅 12월 작전 일정 등록</h3>
+        <button type="button" onclick="closeModal('event-modal')" class="text-gray-400 hover:text-gray-700 text-lg">✕</button>
+      </div>
+
+      <!-- 선택한 날짜의 기존 일정 목록 (수정/삭제용) -->
+      <div id="event-day-existing" class="hidden space-y-1.5 bg-snow-warm/80 p-3 rounded-2xl border border-amber-900/10 max-h-36 overflow-y-auto">
+        <p class="text-[11px] font-bold text-pine mb-1">📌 이 날짜에 등록된 일정</p>
+        <div id="event-day-list" class="space-y-1.5"></div>
+      </div>
+
+      <form id="event-modal-form" class="space-y-3">
+        <input type="hidden" id="event-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">날짜 (2026년 12월)</label>
+            <input type="date" id="event-date" required min="2026-12-01" max="2026-12-31" value="2026-12-24" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">카테고리</label>
+            <select id="event-category" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-bold">
+              <option value="선물">🎁 선물</option>
+              <option value="편지">💌 편지</option>
+              <option value="행사">🎄 행사</option>
+              <option value="회의">📢 회의/기타</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">일정 제목</label>
+          <input type="text" id="event-title" required placeholder="예: 선물 품목 최종 확정" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">담당자</label>
+            <input type="text" id="event-owner" placeholder="예: 학년부장" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">간단 메모</label>
+            <input type="text" id="event-memo" placeholder="예: 오후 3시 회의실" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('event-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">닫기</button>
+          <button type="submit" id="event-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-santa hover:bg-santa-light">일정 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 선물 상품 추가/수정 모달 (수량×단가 자동계산 또는 총액 직접 입력) -->
+  <div id="gift-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-xmasgold/50">
+      <h3 id="gift-modal-title" class="font-display text-xl text-pine mb-4">🎁 선물 상품 등록</h3>
+      <form id="gift-modal-form" class="space-y-3">
+        <input type="hidden" id="gift-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">담당 팀</label>
+            <select id="gift-team" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-bold">
+              <option value="생필품 팀">🧴 생필품 팀</option>
+              <option value="학용품 팀">✏️ 학용품 팀</option>
+              <option value="식품 팀">🍪 식품 팀</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">담당 선생님</label>
+            <input type="text" id="gift-owner" placeholder="예: 2-1 담임" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">상품명</label>
+          <input type="text" id="gift-name" required placeholder="예: 겨울 포근 수면양말 세트" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">수량</label>
+            <input type="number" id="gift-qty" required min="1" value="185" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">단가 (원)</label>
+            <input type="number" id="gift-price" required min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div class="bg-snow-warm p-3 rounded-xl border border-amber-900/10 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="gift-total-override" class="text-xs font-bold text-pine">총 금액 (직접 수정 가능)</label>
+            <span class="text-[11px] text-gray-500">수량×단가 자동 계산</span>
+          </div>
+          <input type="number" id="gift-total-override" required min="0" value="0" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-right font-extrabold text-santa text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">구매 링크 / 메모</label>
+          <input type="text" id="gift-memo" placeholder="예: 쿠팡 도매 특가 / 배송비 무료" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('gift-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-santa hover:bg-santa-light">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 범용 수정 모달 (체크리스트, 편지 문구, 아이디어) -->
+  <div id="generic-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-xmasgold/50">
+      <h3 id="generic-modal-title" class="font-display text-xl text-pine mb-4">내용 수정</h3>
+      <form id="generic-modal-form" class="space-y-3">
+        <input type="hidden" id="generic-type" />
+        <input type="hidden" id="generic-id" />
+        <div id="gen-wrap-1">
+          <label id="gen-label-1" class="block text-xs font-bold text-gray-600 mb-1">제목</label>
+          <input type="text" id="gen-input-1" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div id="gen-wrap-2">
+          <label id="gen-label-2" class="block text-xs font-bold text-gray-600 mb-1">내용</label>
+          <textarea id="gen-input-2" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm resize-none"></textarea>
+        </div>
+        <div id="gen-wrap-3">
+          <label id="gen-label-3" class="block text-xs font-bold text-gray-600 mb-1">추가 정보</label>
+          <input type="text" id="gen-input-3" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('generic-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-pine hover:bg-pine-light">수정 완료</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. 삭제 확인 모달 -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-santa/40 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-santa flex items-center justify-center text-2xl mx-auto mb-3">🗑️</div>
+      <h3 class="font-bold text-lg text-gray-800 mb-1">정말 삭제하시겠습니까?</h3>
+      <p id="confirm-message" class="text-sm text-gray-500 mb-5">삭제된 내용은 모든 선생님 화면에서 즉시 사라집니다.</p>
+      <div class="flex justify-center gap-2.5">
+        <button type="button" onclick="closeModal('confirm-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">취소</button>
+        <button id="confirm-ok-btn" type="button" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-santa hover:bg-santa-light">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 편지 문구 엑셀/붙여넣기 일괄 업로드 모달 -->
+  <div id="excel-upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border-2 border-xmasgold/60 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl text-pine flex items-center gap-1.5">
+            <span>📊</span> 편지 문구 엑셀 일괄 업로드
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">각 행이 포스트잇 1장으로 변환되며, 5가지 파스텔 색상이 랜덤 배정됩니다! 🎨</p>
+        </div>
+        <button type="button" onclick="closeModal('excel-upload-modal')" class="text-gray-400 hover:text-gray-700 text-lg px-2 py-1">✕</button>
+      </div>
+
+      <!-- 업로드 방식 선택 탭 -->
+      <div class="grid grid-cols-2 gap-2 bg-snow-warm p-1 rounded-2xl border border-amber-900/10">
+        <button type="button" id="excel-mode-file-btn" class="py-2 rounded-xl text-xs font-extrabold bg-pine text-white shadow-xs transition">
+          📁 엑셀 / CSV 파일 올리기
+        </button>
+        <button type="button" id="excel-mode-paste-btn" class="py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-pine transition">
+          📋 엑셀 셀 복사 → 붙여넣기
+        </button>
+      </div>
+
+      <!-- 모드 1: 엑셀 파일 드래그 & 드롭 -->
+      <div id="excel-mode-file-panel" class="space-y-3">
+        <div id="excel-dropzone" class="border-2 border-dashed border-emerald-400 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-5 text-center cursor-pointer transition space-y-2">
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="text-3xl">📄</div>
+          <p class="text-sm font-bold text-pine">클릭하여 엑셀 파일 선택 또는 여기로 끌어다 놓기</p>
+          <p class="text-[11px] text-gray-500">지원 형식: <strong>.xlsx, .xls, .csv</strong></p>
+          <p id="excel-selected-filename" class="hidden text-xs font-extrabold text-emerald-800 bg-emerald-100 inline-block px-3 py-1 rounded-full"></p>
+        </div>
+
+        <div class="bg-snow-warm/80 rounded-xl p-3 border border-amber-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-gray-600">
+          <div>
+            <strong class="text-pine">열 구성 안내:</strong> A열(문구 필수) · B열(분위기 선택) · C열(작성자 선택)<br />
+            <span class="text-gray-500">※ A열에만 문구를 쭉 적어 올리셔도 자동으로 등록됩니다!</span>
+          </div>
+          <label class="inline-flex items-center gap-1.5 font-bold text-gray-700 cursor-pointer shrink-0 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200">
+            <input type="checkbox" id="excel-skip-header" checked class="w-4 h-4 accent-pine rounded" />
+            <span>첫 행(제목) 제외</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 모드 2: 복사해서 붙여넣기 -->
+      <div id="excel-mode-paste-panel" class="hidden space-y-2">
+        <label for="excel-paste-textarea" class="block text-xs font-bold text-pine">엑셀이나 메모장에서 문구 열을 복사(Ctrl+C)해 아래에 붙여넣어 주세요 (한 줄 = 포스트잇 1장)</label>
+        <textarea id="excel-paste-textarea" rows="5" placeholder="2학년 1년 동안 정말 고생 많았어! 메리 크리스마스! 🎄&#10;올 한 해 너의 성장을 지켜봐서 행복했어. 응원할게! 🎅&#10;산타 할아버지가 착한 너에게 선물을 보내셨대! 🎁" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-pine resize-none"></textarea>
+      </div>
+
+      <!-- 미리보기 영역 -->
+      <div id="excel-preview-wrap" class="hidden flex-1 min-h-0 flex flex-col space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="text-xs font-extrabold text-pine">✨ 변환 미리보기 (<span id="excel-preview-count" class="text-santa">0</span>개 문구 인식됨)</p>
+            <span id="excel-dup-notice" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300"></span>
+          </div>
+          <button type="button" id="excel-reroll-colors-btn" class="text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 transition shrink-0">
+            🎲 색상 다시 섞기
+          </button>
+        </div>
+        <div id="excel-preview-list" class="space-y-1.5 overflow-y-auto max-h-44 pr-1 bg-snow-warm/50 p-2.5 rounded-2xl border border-amber-900/10">
+          <!-- JS로 미리보기 행 렌더링 -->
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+        <button type="button" onclick="closeModal('excel-upload-modal')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">취소</button>
+        <button type="button" id="excel-confirm-upload-btn" disabled class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-santa hover:bg-santa-light disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 transition">
+          📌 포스트잇 게시하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. AI 편지 문구 자동 생성 + 랜덤 색상 게시 모달 -->
+  <div id="ai-letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-2 border-xmasgold/70 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl text-pine flex items-center gap-1.5">
+            <span>✨</span> AI 크리스마스 편지 문구 자동 생성
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">중학교 2학년 학생들에게 어울리는 문구를 자동 생성하고, 랜덤 색상의 포스트잇으로 바로 게시합니다! 🎨</p>
+          <p id="ai-dedup-badge" class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-pine border border-emerald-200 text-[11px] font-bold">
+            <span>🛡️</span> 기존 보드 문구와 중복·유사 문구 자동 차단 적용 중
+          </p>
+        </div>
+        <button type="button" onclick="closeModal('ai-letter-modal')" class="text-gray-400 hover:text-gray-700 text-lg px-2 py-1">✕</button>
+      </div>
+
+      <!-- 생성 조건 설정 영역 -->
+      <div class="bg-snow-warm/85 rounded-2xl p-4 border border-amber-900/10 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="ai-gen-mood" class="block text-[11px] font-bold text-pine mb-1">분위기</label>
+            <select id="ai-gen-mood" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pine">
+              <option value="골고루">🎲 4가지 골고루 (추천)</option>
+              <option value="따뜻함">🧣 따뜻함 & 감동</option>
+              <option value="응원">💪 격려 & 새 학년 응원</option>
+              <option value="명언·격언">📖 명언 & 격언 사용</option>
+              <option value="크리스마스">🎄 크리스마스 감성</option>
+            </select>
+          </div>
+          <div>
+            <label for="ai-gen-tone" class="block text-[11px] font-bold text-pine mb-1">말투</label>
+            <select id="ai-gen-tone" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pine">
+              <option value="다정한 반말">😊 다정한 선생님 반말 (~했어, ~바라!)</option>
+              <option value="따뜻한 존댓말">🌸 따뜻한 존댓말 (~했어요, ~바랍니다)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ai-gen-count" class="block text-[11px] font-bold text-pine mb-1">생성 개수</label>
+            <select id="ai-gen-count" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pine">
+              <option value="5">5개 생성</option>
+              <option value="10" selected>10개 생성</option>
+              <option value="15">15개 생성</option>
+              <option value="20">20개 생성</option>
+              <option value="30">30개 생성 (대량)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="ai-gen-keyword" placeholder="추가 요청 (선택) 예: 겨울방학 응원, 자존감 격려, 어린왕자·시구 활용" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-pine" />
+          <button type="button" id="ai-generate-run-btn" class="bg-pine hover:bg-pine-light text-white font-extrabold px-5 py-2 rounded-xl text-xs sm:text-sm shadow-sm active:scale-95 transition shrink-0">
+            ✨ 문구 생성하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 로딩 표시 -->
+      <div id="ai-gen-loading" class="hidden py-8 text-center space-y-2">
+        <div class="inline-block w-8 h-8 border-4 border-xmasgold border-t-santa rounded-full animate-spin"></div>
+        <p class="text-xs sm:text-sm font-bold text-pine">🎅 산타 AI가 2학년 아이들을 위한 따뜻한 문구를 쓰고 있어요...</p>
+      </div>
+
+      <!-- 생성 결과 미리보기 & 선택 -->
+      <div id="ai-gen-result-wrap" class="hidden flex-1 min-h-0 flex flex-col space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <p class="text-xs font-extrabold text-pine">생성된 문구 (<span id="ai-selected-count" class="text-santa">0</span> / <span id="ai-total-count">0</span>개 선택됨)</p>
+            <button type="button" id="ai-toggle-all-btn" class="text-[11px] font-bold text-gray-600 hover:text-pine underline">전체 선택/해제</button>
+          </div>
+          <button type="button" id="ai-reroll-colors-btn" class="text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 transition">
+            🎲 포스트잇 색상 다시 섞기
+          </button>
+        </div>
+        <div id="ai-gen-list" class="space-y-2 overflow-y-auto max-h-60 pr-1 bg-snow-warm/50 p-2.5 rounded-2xl border border-amber-900/10">
+          <!-- JS로 생성된 문구 체크카드 렌더링 -->
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+        <button type="button" onclick="closeModal('ai-letter-modal')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">닫기</button>
+        <button type="button" id="ai-publish-btn" disabled class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-santa hover:bg-santa-light disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 transition">
+          📌 랜덤 색상 포스트잇으로 게시하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- Firebase & App Logic -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STUDENT_COUNT = 185;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-operation-default';
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    let hasSeeded = false;
+
+    const state = {
+      roles: [],
+      checklist: [],
+      notices: [],
+      events: [],
+      gifts: [],
+      letters: [],
+      ideas: [],
+      budget: 1850000,
+      roleFilter: '전체',
+      letterFilter: '전체',
+      letterSearch: '',
+      selectedColor: 'random',
+      selectedLetterIds: new Set(),
+      ideaFilter: '전체',
+      ideaSort: 'popular',
+      myIdentity: '',
+      pendingDelete: null,
+    };
+
+    // 유틸리티 함수
+    function formatKRW(amount) {
+      return `${(Number(amount) || 0).toLocaleString('ko-KR')}원`;
+    }
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-santa' : type === 'info' ? 'bg-gray-800' : 'bg-pine';
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-xmasgold/40 flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<span>${type === 'error' ? '⚠️' : type === 'info' ? '❄️' : '🎄'}</span><span>${escapeHTML(msg)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // D-Day 계산 (2026년 12월 24일 목요일 기준)
+    function updateDDay() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(2026, 11, 24); // 2026-12-24 (목)
+      target.setHours(0, 0, 0, 0);
+      const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+      let label = '';
+      if (diff > 0) label = `D-${diff}`;
+      else if (diff === 0) label = 'D-DAY 🎉';
+      else label = `D+${Math.abs(diff)}`;
+
+      document.getElementById('sidebar-dday').textContent = label;
+      document.getElementById('mobile-dday').textContent = `12/24 ${label}`;
+    }
+
+    // 모달 제어
+    window.openModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    };
+    window.closeModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    };
+    function askDelete(message, onConfirm) {
+      document.getElementById('confirm-message').textContent = message;
+      state.pendingDelete = onConfirm;
+      window.openModal('confirm-modal');
+    }
+    document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+      const fn = state.pendingDelete;
+      state.pendingDelete = null;
+      window.closeModal('confirm-modal');
+      if (typeof fn === 'function') {
+        try {
+          await fn();
+        } catch (err) {
+          console.error('Delete error:', err);
+          showToast('삭제 중 오류가 발생했습니다.', 'error');
+        }
+      }
+    });
+
+    // 모바일 사이드바 열기/닫기 제어
+    const sidebarEl = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    function openSidebar() {
+      sidebarEl.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      sidebarEl.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    document.getElementById('mobile-menu-btn').addEventListener('click', openSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    // 내 담당 표시 (작성자 자동 입력 및 로컬 저장)
+    const identitySelect = document.getElementById('my-identity-select');
+    const identityCustom = document.getElementById('my-identity-custom');
+
+    function applyIdentityToInputs() {
+      const val = state.myIdentity || '';
+      ['chk-owner', 'letter-author', 'idea-author'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value.trim()) el.value = val;
+      });
+    }
+
+    function saveIdentity(val) {
+      state.myIdentity = val.trim();
+      try {
+        localStorage.setItem('xmas_op_identity', state.myIdentity);
+      } catch (e) {}
+      ['chk-owner', 'letter-author', 'idea-author'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = state.myIdentity;
+      });
+    }
+
+    function initIdentity() {
+      try {
+        const saved = localStorage.getItem('xmas_op_identity') || '';
+        if (saved) {
+          const options = Array.from(identitySelect.options).map(o => o.value);
+          if (options.includes(saved)) {
+            identitySelect.value = saved;
+            identityCustom.classList.add('hidden');
+          } else {
+            identitySelect.value = '__custom__';
+            identityCustom.value = saved;
+            identityCustom.classList.remove('hidden');
+          }
+          state.myIdentity = saved;
+          applyIdentityToInputs();
+        }
+      } catch (e) {}
+    }
+
+    identitySelect.addEventListener('change', () => {
+      if (identitySelect.value === '__custom__') {
+        identityCustom.classList.remove('hidden');
+        identityCustom.focus();
+        saveIdentity(identityCustom.value);
+      } else {
+        identityCustom.classList.add('hidden');
+        saveIdentity(identitySelect.value);
+      }
+    });
+    identityCustom.addEventListener('input', () => {
+      saveIdentity(identityCustom.value);
+    });
+
+    // Firestore 공용 경로 헬퍼
+    function pubCol(colName) {
+      return collection(db, 'artifacts', appId, 'public', 'data', colName);
+    }
+    function pubDoc(colName, id) {
+      return doc(db, 'artifacts', appId, 'public', 'data', colName, id);
+    }
+
+    // 연속 데이터 수신 시 화면이 여러 번 깜빡이지 않도록 변경된 섹션만 묶어서 렌더링
+    let isBatching = false;
+    let isInitialLoading = false;
+    let initialLoadTimer = null;
+    let renderTimer = null;
+    let pendingSections = new Set();
+    let lastCalendarSig = '';
+
+    function flushRender() {
+      const sections = new Set(pendingSections);
+      pendingSections.clear();
+      if (sections.size === 0) return;
+
+      renderSidebarBadgesAndMini();
+
+      if (sections.has('all')) {
+        renderHQ();
+        renderGifts();
+        renderLetters();
+        renderIdeas();
+        return;
+      }
+
+      if (sections.has('roles') || sections.has('checklist') || sections.has('notices') || sections.has('events') || sections.has('gifts') || sections.has('ideas')) {
+        renderHQ();
+      }
+      if (sections.has('gifts') || sections.has('budget')) {
+        renderGifts();
+      }
+      if (sections.has('letters')) {
+        renderLetters();
+      }
+      if (sections.has('ideas')) {
+        renderIdeas();
+      }
+    }
+
+    function scheduleRender(section = 'all') {
+      pendingSections.add(section);
+      if (isBatching || isInitialLoading) return;
+      if (renderTimer) clearTimeout(renderTimer);
+      renderTimer = setTimeout(() => {
+        renderTimer = null;
+        flushRender();
+      }, 90);
+    }
+
+    async function dbAdd(colName, data) {
+      const payload = { ...data, createdAt: Date.now() };
+      if (isFirebaseReady && currentUser) {
+        await addDoc(pubCol(colName), payload);
+      } else {
+        state[colName].push({ id: 'loc_' + Date.now() + Math.random().toString(36).slice(2, 6), ...payload });
+        scheduleRender(colName);
+      }
+    }
+    async function dbUpdate(colName, id, data) {
+      if (isFirebaseReady && currentUser) {
+        await updateDoc(pubDoc(colName, id), data);
+      } else {
+        const idx = state[colName].findIndex(i => i.id === id);
+        if (idx !== -1) {
+          state[colName][idx] = { ...state[colName][idx], ...data };
+          scheduleRender(colName);
+        }
+      }
+    }
+    async function dbDelete(colName, id) {
+      if (isFirebaseReady && currentUser) {
+        await deleteDoc(pubDoc(colName, id));
+      } else {
+        state[colName] = state[colName].filter(i => i.id !== id);
+        scheduleRender(colName);
+      }
+    }
+    async function dbSaveBudget(amount) {
+      if (isFirebaseReady && currentUser) {
+        await setDoc(pubDoc('settings', 'budget'), { amount: Number(amount), updatedAt: Date.now() });
+      } else {
+        state.budget = Number(amount);
+        scheduleRender('budget');
+      }
+    }
+
+    async function initFirebase() {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No firebase config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        isFirebaseReady = true;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        text.textContent = '🟢 실시간 연결됨';
+        setupListeners();
+      } catch (err) {
+        console.warn('로컬 체험 모드로 실행:', err);
+        isFirebaseReady = false;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        text.textContent = '오프라인 체험 모드';
+        loadSampleData(false);
+      }
+    }
+
+    function setupListeners() {
+      if (!currentUser) return;
+      const cols = ['roles', 'checklist', 'notices', 'events', 'gifts', 'letters', 'ideas'];
+      const readyColSet = new Set();
+
+      // 초기 7개 컬렉션 데이터가 모일 때까지 화면을 한 번에 그리도록 대기 (최대 350ms)
+      isInitialLoading = true;
+      initialLoadTimer = setTimeout(() => {
+        if (isInitialLoading) {
+          isInitialLoading = false;
+          scheduleRender('all');
+        }
+      }, 350);
+
+      cols.forEach(colName => {
+        onSnapshot(
+          pubCol(colName),
+          (snap) => {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            state[colName] = list;
+            scheduleRender(colName);
+
+            readyColSet.add(colName);
+            if (readyColSet.size === cols.length) {
+              if (initialLoadTimer) {
+                clearTimeout(initialLoadTimer);
+                initialLoadTimer = null;
+              }
+              if (isInitialLoading) {
+                isInitialLoading = false;
+                scheduleRender('all');
+              }
+              if (!hasSeeded) {
+                hasSeeded = true;
+                const total = cols.reduce((acc, c) => acc + state[c].length, 0);
+                if (total === 0) loadSampleData(false);
+              }
+            }
+          },
+          (err) => {
+            console.error(`Snapshot error (${colName}):`, err);
+            showToast('실시간 동기화 중 오류가 발생했습니다.', 'error');
+          }
+        );
+      });
+
+      onSnapshot(
+        pubDoc('settings', 'budget'),
+        (snap) => {
+          if (snap.exists() && snap.data().amount !== undefined) {
+            state.budget = Number(snap.data().amount);
+            document.getElementById('budget-input').value = state.budget;
+            scheduleRender('budget');
+          }
+        },
+        (err) => console.error('Budget snapshot error:', err)
+      );
+    }
+
+    // 초기 샘플 데이터 (일괄 등록으로 초기 화면 깜빡임 방지)
+    async function loadSampleData(notify = true) {
+      const roles = [
+        { className: '2-1', teacher: '2-1 담임 선생님', task: '생필품 팀장 · 수면양말 185켤레 발주', due: '2026-12-18', status: '진행중' },
+        { className: '2-2', teacher: '2-2 담임 선생님', task: '생필품 팀 · 선물 포장지 & 리본 구매', due: '2026-12-19', status: '준비중' },
+        { className: '2-3', teacher: '2-3 담임 선생님', task: '학용품 팀장 · 젤펜/형광펜 세트 견적', due: '2026-12-17', status: '완료' },
+        { className: '2-4', teacher: '2-4 담임 선생님', task: '편지지 디자인 확정 및 185부 컬러 인쇄', due: '2026-12-15', status: '진행중' },
+        { className: '2-5', teacher: '2-5 담임 선생님', task: '식품 팀장 · 간식 꾸러미 & 알레르기 체크', due: '2026-12-18', status: '진행중' },
+        { className: '2-6', teacher: '2-6 담임 선생님', task: '편지 문구 취합 및 포스트잇 보드 관리', due: '2026-12-20', status: '준비중' },
+        { className: '2-7', teacher: '2-7 담임 선생님', task: '복도 산타 포토존 설치 & 즉석카메라 준비', due: '2026-12-22', status: '준비중' },
+        { className: '학년부', teacher: '2학년 학년부장', task: '전체 예산 총괄 · 12/24 본 행사 진행 총괄', due: '2026-12-24', status: '진행중' },
+      ];
+      const checklist = [
+        { title: '크리스마스 편지지 디자인 시안 확정', owner: '2-4 담임', done: true },
+        { title: '전교생 185부 + 여유분 15부 컬러 인쇄', owner: '2-4 담임', done: false },
+        { title: '크리스마스 봉투 & 스티커 구매', owner: '2-7 담임', done: false },
+        { title: '학급별 편지지 배부 완료', owner: '학년부장', done: false },
+      ];
+      const notices = [
+        { text: '12/21(월) 오후 3시 교무실 회의실에서 선물 포장 작업 함께 진행합니다! 🎄', author: '학년부장', timeStr: '방금 전' },
+      ];
+      const events = [
+        { date: '2026-12-10', category: '선물', title: '선물 품목 최종 확정', owner: '3개 팀장', memo: '1인당 예산 1만원 내외 조율' },
+        { date: '2026-12-15', category: '편지', title: '편지지 185부 인쇄 마감', owner: '2-4 담임', memo: '여유분 15부 포함 컬러 인쇄' },
+        { date: '2026-12-21', category: '회의', title: '전교생 선물 포장 작업', owner: '7개 학급 전체', memo: '오후 3시 회의실 집합' },
+        { date: '2026-12-24', category: '행사', title: '크리스마스 대작전 본 행사', owner: '학년부 전체', memo: '185명 행복 배달 & 포토존!' },
+      ];
+      const gifts = [
+        { team: '생필품 팀', name: '겨울 포근 수면양말', qty: 185, price: 2500, total: 462500, owner: '2-1 담임', memo: '쿠팡 도매 특가 / 색상 랜덤' },
+        { team: '학용품 팀', name: '크리스마스 젤펜 & 형광펜 세트', qty: 185, price: 2200, total: 407000, owner: '2-3 담임', memo: '문구 도매몰 무료배송' },
+        { team: '식품 팀', name: '미니 초콜릿 & 젤리 간식 꾸러미', qty: 185, price: 3000, total: 555000, owner: '2-5 담임', memo: '견과류 알레르기 학생 별도 구성' },
+      ];
+      const letters = [
+        { content: '2학년 1년 동안 정말 고생 많았어! 네가 웃을 때마다 우리 반이 환해졌단다. 메리 크리스마스! 🎄✨', mood: '따뜻함', author: '2-3 담임', color: 'lemon', used: false },
+        { content: '올 한 해 너의 성장을 가까이에서 지켜봐서 행복했어. 3학년도 멋지게 응원할게! 🎅❤️', mood: '응원', author: '2-6 담임', color: 'pink', used: true },
+        { content: '산타 할아버지가 올해 착한 일 많이 한 너에게 특별 선물을 보내셨대! 즐거운 성탄절 보내! 🎁', mood: '크리스마스', author: '2-1 담임', color: 'mint', used: false },
+      ];
+      const ideas = [
+        { title: '📸 복도 산타 포토존 & 즉석사진 찍기', desc: '복도 중앙에 트리 배경 포토존과 산타 소품을 두고 학급별 단체 사진 및 폴라로이드 촬영!', prep: '점심시간 30분 / 산타모자, 즉석카메라', author: '2-7 담임', status: '채택됨', likes: 6 },
+        { title: '🎵 점심시간 크리스마스 캐롤 신청곡 방송', desc: '2학년 학생들이 신청한 캐롤과 짧은 사연을 방송부 협조로 송출하기.', prep: '점심시간 / 신청곡 폼', author: '2-1 담임', status: '검토중', likes: 4 },
+      ];
+
+      isBatching = true;
+      try {
+        const tasks = [
+          ...roles.map(r => dbAdd('roles', r)),
+          ...checklist.map(c => dbAdd('checklist', c)),
+          ...notices.map(n => dbAdd('notices', n)),
+          ...events.map(ev => dbAdd('events', ev)),
+          ...gifts.map(g => dbAdd('gifts', g)),
+          ...letters.map(l => dbAdd('letters', l)),
+          ...ideas.map(i => dbAdd('ideas', i)),
+          dbSaveBudget(1850000),
+        ];
+        await Promise.all(tasks);
+      } finally {
+        isBatching = false;
+        scheduleRender();
+      }
+      if (notify) showToast('크리스마스 대작전 예시 데이터를 채웠습니다! 🎄');
+    }
+    document.getElementById('load-sample-btn').addEventListener('click', () => loadSampleData(true));
+
+    // =========================================================
+    // 렌더링 함수들
+    // =========================================================
+    function renderAll() {
+      renderSidebarBadgesAndMini();
+      renderHQ();
+      renderGifts();
+      renderLetters();
+      renderIdeas();
+    }
+
+    function getGiftTotal(g) {
+      if (g.total !== undefined && g.total !== null) return Number(g.total) || 0;
+      return (Number(g.price) || 0) * (Number(g.qty) || 0);
+    }
+
+    function renderSidebarBadgesAndMini() {
+      document.getElementById('badge-hq').textContent = state.roles.length + state.checklist.length;
+      document.getElementById('badge-gifts').textContent = state.gifts.length;
+      document.getElementById('badge-letters').textContent = state.letters.length;
+      document.getElementById('badge-ideas').textContent = state.ideas.length;
+
+      const totalGift = state.gifts.reduce((acc, g) => acc + getGiftTotal(g), 0);
+      const avgGift = Math.round(totalGift / STUDENT_COUNT);
+      const unusedLetters = state.letters.filter(l => !l.used).length;
+
+      document.getElementById('mini-gift-total').textContent = formatKRW(totalGift);
+      document.getElementById('mini-gift-avg').textContent = formatKRW(avgGift);
+      document.getElementById('mini-letter-unused').textContent = `${unusedLetters}개`;
+    }
+
+    // TAB 1: 작전 본부
+    const EVENT_CAT_STYLE = {
+      '선물': { cls: 'bg-emerald-100 text-emerald-900 border-emerald-200', icon: '🎁' },
+      '편지': { cls: 'bg-pink-100 text-pink-900 border-pink-200', icon: '💌' },
+      '행사': { cls: 'bg-red-100 text-santa border-red-200', icon: '🎄' },
+      '회의': { cls: 'bg-amber-100 text-amber-900 border-amber-200', icon: '📢' },
+    };
+
+    function renderCalendar() {
+      const grid = document.getElementById('december-calendar-grid');
+      if (!grid) return;
+
+      // 일정 데이터가 변하지 않았다면 31일 달력 DOM을 불필요하게 다시 그리지 않음
+      const sig = JSON.stringify(state.events.map(e => [e.id, e.date, e.category, e.title, e.memo]));
+      if (sig === lastCalendarSig && grid.children.length > 0) return;
+      lastCalendarSig = sig;
+
+      const now = new Date();
+      const isDec2026 = now.getFullYear() === 2026 && now.getMonth() === 11;
+      const todayDate = isDec2026 ? now.getDate() : -1;
+
+      // 2026년 12월 1일은 화요일 (일=0, 월=1, 화=2) -> 앞 빈칸 2개
+      const startBlank = 2;
+      const daysInMonth = 31;
+      let html = '';
+
+      for (let b = 0; b < startBlank; b++) {
+        html += `<div class="min-h-[82px] sm:min-h-[92px] rounded-2xl bg-gray-50/60 border border-dashed border-gray-200/70"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `2026-12-${String(d).padStart(2, '0')}`;
+        const dayOfWeek = (startBlank + d - 1) % 7;
+        const isToday = d === todayDate;
+        const isDDay = d === 24;
+        const isXmas = d === 25;
+
+        const dayEvents = state.events.filter(ev => ev.date === dateStr);
+
+        let cellCls = 'bg-snow-warm/40 border-amber-900/10 hover:border-pine/50 hover:bg-white';
+        if (isDDay) {
+          cellCls = 'bg-gradient-to-br from-red-50 to-amber-50 border-2 border-santa ring-2 ring-xmasgold/40 shadow-xs';
+        } else if (isToday) {
+          cellCls = 'bg-emerald-50/70 border-2 border-pine';
+        } else if (isXmas) {
+          cellCls = 'bg-red-50/40 border-red-200';
+        }
+
+        const numCls = dayOfWeek === 0 || isXmas ? 'text-santa' : dayOfWeek === 6 ? 'text-blue-600' : 'text-gray-700';
+
+        html += `
+          <div data-cal-date="${dateStr}" class="cal-cell min-h-[82px] sm:min-h-[92px] rounded-2xl p-1.5 sm:p-2 border transition cursor-pointer flex flex-col gap-1 ${cellCls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold ${numCls} ${isToday ? 'bg-pine text-white px-1.5 py-0.5 rounded-md' : ''}">${d}</span>
+              ${isDDay ? `<span class="text-[9px] sm:text-[10px] font-extrabold bg-santa text-white px-1.5 py-0.5 rounded-full leading-none">🎄 D-DAY</span>` : ''}
+              ${isXmas ? `<span class="text-[9px] sm:text-[10px] font-bold text-santa leading-none">🎅 성탄절</span>` : ''}
+              ${isToday && !isDDay ? `<span class="text-[9px] font-bold text-pine">오늘</span>` : ''}
+            </div>
+            <div class="space-y-1 overflow-hidden">
+              ${dayEvents.map(ev => {
+                const st = EVENT_CAT_STYLE[ev.category] || EVENT_CAT_STYLE['회의'];
+                return `
+                  <div class="text-[10px] leading-tight font-bold px-1.5 py-0.5 rounded-md border truncate ${st.cls}" title="${escapeHTML(ev.title)}${ev.memo ? ' - ' + escapeHTML(ev.memo) : ''}">
+                    ${st.icon} ${escapeHTML(ev.title)}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      grid.querySelectorAll('.cal-cell').forEach(cell => {
+        cell.addEventListener('click', () => openEventModal(cell.dataset.calDate));
+      });
+    }
+
+    function renderHQ() {
+      renderCalendar();
+
+      // 상단 통계 4개
+      const rolesDone = state.roles.filter(r => r.status === '완료').length;
+      const rolesPct = state.roles.length ? Math.round((rolesDone / state.roles.length) * 100) : 0;
+      document.getElementById('hq-stat-roles').textContent = `${rolesPct}%`;
+      document.getElementById('hq-stat-roles-sub').textContent = `${rolesDone} / ${state.roles.length}건 완료`;
+
+      const chkDone = state.checklist.filter(c => c.done).length;
+      const chkPct = state.checklist.length ? Math.round((chkDone / state.checklist.length) * 100) : 0;
+      document.getElementById('hq-stat-chk').textContent = `${chkPct}%`;
+      document.getElementById('hq-stat-chk-sub').textContent = `${chkDone} / ${state.checklist.length}건 완료`;
+      document.getElementById('chk-progress-text').textContent = `${chkPct}% (${chkDone}/${state.checklist.length})`;
+      document.getElementById('chk-progress-bar').style.width = `${chkPct}%`;
+
+      const totalGift = state.gifts.reduce((acc, g) => acc + getGiftTotal(g), 0);
+      document.getElementById('hq-stat-gift').textContent = formatKRW(totalGift);
+      document.getElementById('hq-stat-gift-sub').textContent = `1인당 평균 ${formatKRW(Math.round(totalGift / STUDENT_COUNT))}`;
+
+      const adoptedIdeas = state.ideas.filter(i => i.status === '채택됨').length;
+      document.getElementById('hq-stat-idea').textContent = `${adoptedIdeas}건`;
+      document.getElementById('hq-stat-idea-sub').textContent = `전체 제안 ${state.ideas.length}건`;
+
+      // 역할 분담 보드
+      const filteredRoles = state.roleFilter === '전체'
+        ? state.roles
+        : state.roles.filter(r => r.className === state.roleFilter);
+
+      const rolesEl = document.getElementById('roles-list');
+      const rolesEmpty = document.getElementById('roles-empty');
+      if (filteredRoles.length === 0) {
+        rolesEl.innerHTML = '';
+        rolesEmpty.classList.remove('hidden');
+      } else {
+        rolesEmpty.classList.add('hidden');
+        rolesEl.innerHTML = filteredRoles.map(r => {
+          const stCls = r.status === '완료'
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+            : r.status === '진행중'
+            ? 'bg-amber-100 text-amber-800 border-amber-300'
+            : 'bg-gray-100 text-gray-700 border-gray-300';
+          const stIcon = r.status === '완료' ? '✅' : r.status === '진행중' ? '🔥' : '⏳';
+          return `
+            <div class="bg-snow-warm/50 hover:bg-snow-warm transition rounded-2xl p-4 border border-amber-900/10 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-pine text-white text-xs font-bold">${escapeHTML(r.className)}</span>
+                  <button type="button" data-cycle-role="${r.id}" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${stCls} hover:scale-105 active:scale-95 transition cursor-pointer" title="클릭해서 상태 변경">
+                    ${stIcon} ${escapeHTML(r.status || '준비중')}
+                  </button>
+                </div>
+                <p class="font-bold text-sm text-gray-800">${escapeHTML(r.teacher)}</p>
+                <p class="text-xs text-gray-600 mt-1 leading-relaxed">${escapeHTML(r.task)}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-amber-900/10 text-[11px] text-gray-500">
+                <span>${r.due ? `📅 ~${escapeHTML(r.due)}` : '📅 마감일 미정'}</span>
+                <div class="flex gap-1">
+                  <button type="button" data-edit-role="${r.id}" class="px-2 py-0.5 rounded-md hover:bg-white text-gray-600">수정</button>
+                  <button type="button" data-del-role="${r.id}" class="px-2 py-0.5 rounded-md hover:bg-red-50 text-santa">삭제</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        rolesEl.querySelectorAll('[data-cycle-role]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const item = state.roles.find(x => x.id === btn.dataset.cycleRole);
+            if (!item) return;
+            const next = item.status === '준비중' ? '진행중' : item.status === '진행중' ? '완료' : '준비중';
+            await dbUpdate('roles', item.id, { status: next });
+            showToast(`'${item.teacher}' 상태가 '${next}'(으)로 변경되었습니다.`);
+          });
+        });
+        rolesEl.querySelectorAll('[data-edit-role]').forEach(btn => {
+          btn.addEventListener('click', () => openRoleModal(btn.dataset.editRole));
+        });
+        rolesEl.querySelectorAll('[data-del-role]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            askDelete('이 역할 분담 카드를 삭제할까요?', async () => {
+              await dbDelete('roles', btn.dataset.delRole);
+              showToast('역할이 삭제되었습니다.', 'info');
+            });
+          });
+        });
+      }
+
+      // 체크리스트
+      const chkEl = document.getElementById('checklist-list');
+      const chkEmpty = document.getElementById('checklist-empty');
+      if (state.checklist.length === 0) {
+        chkEl.innerHTML = '';
+        chkEmpty.classList.remove('hidden');
+      } else {
+        chkEmpty.classList.add('hidden');
+        chkEl.innerHTML = state.checklist.map(c => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${c.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-gray-200'}">
+            <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" data-toggle-chk="${c.id}" ${c.done ? 'checked' : ''} class="w-4 h-4 accent-santa rounded shrink-0 cursor-pointer" />
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold truncate ${c.done ? 'line-through text-gray-400' : 'text-gray-800'}">${escapeHTML(c.title)}</p>
+                ${c.owner ? `<p class="text-[11px] text-pine font-medium">👤 ${escapeHTML(c.owner)}</p>` : ''}
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-chk="${c.id}" class="text-[11px] text-gray-400 hover:text-pine px-1.5 py-1">✏️</button>
+              <button type="button" data-del-chk="${c.id}" class="text-[11px] text-gray-400 hover:text-santa px-1.5 py-1">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+
+        chkEl.querySelectorAll('[data-toggle-chk]').forEach(chk => {
+          chk.addEventListener('change', async () => {
+            await dbUpdate('checklist', chk.dataset.toggleChk, { done: chk.checked });
+          });
+        });
+        chkEl.querySelectorAll('[data-edit-chk]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.checklist.find(x => x.id === btn.dataset.editChk);
+            if (!item) return;
+            openGenericModal('checklist', item.id, '✉️ 체크리스트 수정', '할 일', item.title, null, '', '담당자', item.owner || '');
+          });
+        });
+        chkEl.querySelectorAll('[data-del-chk]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            askDelete('이 체크리스트 항목을 삭제할까요?', async () => {
+              await dbDelete('checklist', btn.dataset.delChk);
+              showToast('삭제되었습니다.', 'info');
+            });
+          });
+        });
+      }
+
+      // 본부 한 줄 공지
+      const notEl = document.getElementById('notices-list');
+      const notEmpty = document.getElementById('notices-empty');
+      if (state.notices.length === 0) {
+        notEl.innerHTML = '';
+        notEmpty.classList.remove('hidden');
+      } else {
+        notEmpty.classList.add('hidden');
+        notEl.innerHTML = [...state.notices].reverse().map(n => {
+          const timeLabel = n.timeStr || (n.createdAt ? new Date(n.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '');
+          return `
+            <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200 flex items-start justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="text-gray-800 font-medium leading-relaxed break-words">${escapeHTML(n.text)}</p>
+                <div class="flex items-center gap-2 mt-0.5 text-[10px] text-amber-700 font-bold">
+                  <span>✍️ ${escapeHTML(n.author || '본부')}</span>
+                  ${timeLabel ? `<span class="text-gray-400 font-normal">🕒 ${escapeHTML(timeLabel)}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" data-del-notice="${n.id}" class="text-gray-400 hover:text-santa shrink-0">✕</button>
+            </div>
+          `;
+        }).join('');
+        notEl.querySelectorAll('[data-del-notice]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await dbDelete('notices', btn.dataset.delNotice);
+          });
+        });
+      }
+    }
+
+    // TAB 2: 선물 구매 (3단 병렬 분할)
+    function renderGifts() {
+      const teams = {
+        '생필품 팀': { list: [], sum: 0, el: 'gift-col-living', countEl: 'col-count-living', sumEl: 'col-sum-living', chipEl: 'chip-living', label: '🧴 생필품' },
+        '학용품 팀': { list: [], sum: 0, el: 'gift-col-stationery', countEl: 'col-count-stationery', sumEl: 'col-sum-stationery', chipEl: 'chip-stationery', label: '✏️ 학용품' },
+        '식품 팀': { list: [], sum: 0, el: 'gift-col-food', countEl: 'col-count-food', sumEl: 'col-sum-food', chipEl: 'chip-food', label: '🍪 식품' },
+      };
+
+      state.gifts.forEach(g => {
+        const t = teams[g.team] || teams['생필품 팀'];
+        t.list.push(g);
+        t.sum += getGiftTotal(g);
+      });
+
+      const total = Object.values(teams).reduce((acc, t) => acc + t.sum, 0);
+      const avg = Math.round(total / STUDENT_COUNT);
+      const budget = state.budget || 1;
+      const pct = Math.min(100, Math.round((total / budget) * 100));
+      const remain = state.budget - total;
+
+      document.getElementById('gift-sum-total').textContent = formatKRW(total);
+      document.getElementById('gift-sum-avg').textContent = formatKRW(avg);
+      document.getElementById('budget-pct-label').textContent = `예산 집행률 ${pct}%`;
+      document.getElementById('budget-remain-label').textContent = remain >= 0 ? `잔액 ${formatKRW(remain)}` : `초과 ${formatKRW(Math.abs(remain))}`;
+      document.getElementById('budget-remain-label').className = remain >= 0 ? 'text-pine font-extrabold' : 'text-santa font-extrabold';
+      document.getElementById('budget-progress-bar').style.width = `${pct}%`;
+
+      Object.values(teams).forEach(t => {
+        document.getElementById(t.countEl).textContent = t.list.length;
+        document.getElementById(t.sumEl).textContent = formatKRW(t.sum);
+        document.getElementById(t.chipEl).textContent = `${t.label} ${formatKRW(t.sum)}`;
+
+        const container = document.getElementById(t.el);
+        if (t.list.length === 0) {
+          container.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs border border-dashed border-gray-300 rounded-2xl bg-white/60">등록된 상품이 없습니다.<br/>상단 [+ 상품 추가]를 눌러주세요!</div>`;
+        } else {
+          container.innerHTML = t.list.map(g => {
+            const sub = getGiftTotal(g);
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-200/80 hover:border-xmasgold transition space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-bold text-sm text-gray-800 leading-snug">${escapeHTML(g.name)}</h4>
+                  <span class="font-extrabold text-sm text-santa whitespace-nowrap">${formatKRW(sub)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-gray-500">
+                  <span>📦 ${Number(g.qty).toLocaleString()}개 × ${formatKRW(g.price)}</span>
+                  ${g.owner ? `<span class="text-pine font-semibold">👤 ${escapeHTML(g.owner)}</span>` : ''}
+                </div>
+                ${g.memo ? `<p class="text-[11px] text-gray-600 bg-snow-warm/70 px-2.5 py-1.5 rounded-lg break-all">${escapeHTML(g.memo)}</p>` : ''}
+                <div class="flex justify-end gap-1.5 pt-1 border-t border-gray-100">
+                  <button type="button" data-edit-gift="${g.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-snow-warm transition">수정</button>
+                  <button type="button" data-del-gift="${g.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-santa hover:bg-red-50 transition">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      });
+
+      document.querySelectorAll('[data-edit-gift]').forEach(btn => {
+        btn.addEventListener('click', () => openGiftModal(null, btn.dataset.editGift));
+      });
+      document.querySelectorAll('[data-del-gift]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          askDelete('이 선물 상품을 삭제할까요?', async () => {
+            await dbDelete('gifts', btn.dataset.delGift);
+            showToast('상품이 삭제되었습니다.', 'info');
+          });
+        });
+      });
+    }
+
+    // TAB 3: 편지 문구 포스트잇
+    const POSTIT_COLORS = {
+      lemon: 'bg-[#FFF7CC] border-[#F3E28A]',
+      mint: 'bg-[#DCFCE7] border-[#A7F3D0]',
+      peach: 'bg-[#FFEDD5] border-[#FED7AA]',
+      pink: 'bg-[#FCE7F3] border-[#FBCFE8]',
+      sky: 'bg-[#E0F2FE] border-[#BAE6FD]',
+    };
+    const MOOD_ICONS = {
+      '따뜻함': '🧣',
+      '응원': '💪',
+      '명언·격언': '📖',
+      '크리스마스': '🎄',
+    };
+
+    function getFilteredLetters() {
+      const q = state.letterSearch.trim().toLowerCase();
+      return state.letters.filter(l => {
+        if (state.letterFilter === '미사용' && l.used) return false;
+        if (state.letterFilter === '사용완료' && !l.used) return false;
+        if (q && !((l.content || '').toLowerCase().includes(q) || (l.author || '').toLowerCase().includes(q) || (l.mood || '').toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function updateLetterBulkBar(filteredList = null) {
+      const filtered = filteredList || getFilteredLetters();
+      const count = state.selectedLetterIds.size;
+      const selectAllChk = document.getElementById('letter-select-all-chk');
+      const clearBtn = document.getElementById('letter-clear-selection-btn');
+      const infoEl = document.getElementById('letter-selected-info');
+      const delBtn = document.getElementById('letter-bulk-delete-btn');
+      const delText = document.getElementById('letter-bulk-delete-text');
+
+      if (!selectAllChk || !delBtn) return;
+
+      const allVisibleSelected = filtered.length > 0 && filtered.every(l => state.selectedLetterIds.has(l.id));
+      selectAllChk.checked = allVisibleSelected;
+      selectAllChk.disabled = filtered.length === 0;
+
+      clearBtn.classList.toggle('hidden', count === 0);
+      delBtn.disabled = count === 0;
+      delText.textContent = `선택 삭제 (${count})`;
+      infoEl.textContent = count > 0
+        ? `✅ 현재 ${count}개의 포스트잇이 삭제 대상으로 선택되었습니다.`
+        : '포스트잇 왼쪽 위 [선택] 체크박스로 여러 장을 골라 한 번에 삭제할 수 있어요.';
+      infoEl.className = count > 0
+        ? 'text-xs font-extrabold text-santa'
+        : 'text-xs font-semibold text-gray-500';
+    }
+
+    function renderLetters() {
+      // 이미 삭제된 ID는 선택 목록에서 자동 정리
+      const validIds = new Set(state.letters.map(l => l.id));
+      Array.from(state.selectedLetterIds).forEach(id => {
+        if (!validIds.has(id)) state.selectedLetterIds.delete(id);
+      });
+
+      const filtered = getFilteredLetters();
+
+      document.getElementById('letter-count-label').textContent = `${filtered.length}개`;
+      updateLetterBulkBar(filtered);
+
+      const grid = document.getElementById('letters-grid');
+      const empty = document.getElementById('letters-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((l, idx) => {
+        const colorCls = POSTIT_COLORS[l.color] || POSTIT_COLORS.lemon;
+        const moodIcon = MOOD_ICONS[l.mood] || '💌';
+        const tilt = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+        const isSelected = state.selectedLetterIds.has(l.id);
+        return `
+          <div data-letter-card="${l.id}" class="sticky-note ${colorCls} ${tilt} border rounded-2xl p-5 shadow-md flex flex-col justify-between min-h-[210px] ${l.used ? 'opacity-80' : ''} ${isSelected ? 'ring-2 ring-santa ring-offset-2 ring-offset-[#f3e5cf]' : ''}">
+            <div class="sticky-tape"></div>
+
+            ${l.used ? `
+              <div class="used-stamp absolute top-4 right-3 px-2.5 py-0.5 rounded-lg text-xs font-extrabold pointer-events-none z-10">
+                ✅ 사용 완료
+              </div>
+            ` : ''}
+
+            <div class="pt-1 space-y-2">
+              <div class="flex items-center gap-1.5 flex-wrap ${l.used ? 'pr-20' : ''}">
+                <label class="inline-flex items-center gap-1 cursor-pointer bg-white/85 hover:bg-white px-2 py-0.5 rounded-lg border ${isSelected ? 'border-santa text-santa' : 'border-black/10 text-gray-600'} text-[11px] font-bold transition" title="삭제할 포스트잇 선택">
+                  <input type="checkbox" data-select-letter="${l.id}" ${isSelected ? 'checked' : ''} class="w-3.5 h-3.5 accent-santa rounded cursor-pointer" />
+                  <span>선택</span>
+                </label>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-white/75 text-[10px] font-bold text-gray-700 border border-black/5">${moodIcon} #${escapeHTML(l.mood || '따뜻함')}</span>
+              </div>
+              <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap font-medium ${l.used ? 'text-gray-500' : ''}">${escapeHTML(l.content)}</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-black/10 space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-gray-700">
+                <span class="font-bold">✍️ ${escapeHTML(l.author || '익명')}</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white/80 hover:bg-white px-2.5 py-1 rounded-lg border border-black/10 font-bold transition">
+                  <input type="checkbox" data-toggle-letter="${l.id}" ${l.used ? 'checked' : ''} class="w-4 h-4 accent-santa rounded cursor-pointer" />
+                  <span>사용 완료</span>
+                </label>
+              </div>
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" data-copy-letter="${l.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/90 hover:bg-white text-pine border border-black/10 transition">📋 복사</button>
+                <button type="button" data-edit-letter="${l.id}" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white/60 hover:bg-white text-gray-700">수정</button>
+                <button type="button" data-del-letter="${l.id}" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white/60 hover:bg-white text-santa">삭제</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-select-letter]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const id = chk.dataset.selectLetter;
+          const card = grid.querySelector(`[data-letter-card="${id}"]`);
+          const label = chk.closest('label');
+          if (chk.checked) {
+            state.selectedLetterIds.add(id);
+            if (card) card.classList.add('ring-2', 'ring-santa', 'ring-offset-2', 'ring-offset-[#f3e5cf]');
+            if (label) {
+              label.classList.add('border-santa', 'text-santa');
+              label.classList.remove('border-black/10', 'text-gray-600');
+            }
+          } else {
+            state.selectedLetterIds.delete(id);
+            if (card) card.classList.remove('ring-2', 'ring-santa', 'ring-offset-2', 'ring-offset-[#f3e5cf]');
+            if (label) {
+              label.classList.remove('border-santa', 'text-santa');
+              label.classList.add('border-black/10', 'text-gray-600');
+            }
+          }
+          updateLetterBulkBar();
+        });
+      });
+
+      grid.querySelectorAll('[data-toggle-letter]').forEach(chk => {
+        chk.addEventListener('change', async () => {
+          await dbUpdate('letters', chk.dataset.toggleLetter, { used: chk.checked });
+          showToast(chk.checked ? '✅ 사용 완료 스탬프가 찍혔습니다!' : '미사용 상태로 변경되었습니다.');
+        });
+      });
+      grid.querySelectorAll('[data-copy-letter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.letters.find(x => x.id === btn.dataset.copyLetter);
+          if (!item) return;
+          const ta = document.createElement('textarea');
+          ta.value = item.content;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          showToast('편지 문구가 복사되었습니다! 📋');
+        });
+      });
+      grid.querySelectorAll('[data-edit-letter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.letters.find(x => x.id === btn.dataset.editLetter);
+          if (!item) return;
+          openGenericModal('letters', item.id, '💌 편지 문구 수정', null, '', '문구 내용', item.content, '작성자', item.author || '');
+        });
+      });
+      grid.querySelectorAll('[data-del-letter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          askDelete('이 포스트잇을 삭제할까요?', async () => {
+            await dbDelete('letters', btn.dataset.delLetter);
+            showToast('포스트잇이 삭제되었습니다.', 'info');
+          });
+        });
+      });
+    }
+
+    // TAB 4: 행사 아이디어 보드
+    function renderIdeas() {
+      let list = state.ideaFilter === '전체'
+        ? [...state.ideas]
+        : state.ideas.filter(i => i.status === state.ideaFilter);
+
+      if (state.ideaSort === 'popular') {
+        list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      } else {
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      const grid = document.getElementById('ideas-grid');
+      const empty = document.getElementById('ideas-empty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(idea => {
+        const badgeCls = idea.status === '채택됨'
+          ? 'bg-santa text-white border-santa'
+          : idea.status === '검토중'
+          ? 'bg-amber-100 text-amber-800 border-amber-300'
+          : 'bg-emerald-50 text-pine border-emerald-200';
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border ${idea.status === '채택됨' ? 'border-santa/50 ring-2 ring-santa/10' : 'border-amber-900/10'} flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <select data-idea-status="${idea.id}" class="px-3 py-1 rounded-full text-xs font-bold border ${badgeCls} focus:outline-none cursor-pointer">
+                  <option value="논의중" ${idea.status === '논의중' ? 'selected' : ''}>💬 논의중</option>
+                  <option value="검토중" ${idea.status === '검토중' ? 'selected' : ''}>🔍 검토중</option>
+                  <option value="채택됨" ${idea.status === '채택됨' ? 'selected' : ''}>🎉 채택됨</option>
+                </select>
+                <div class="flex gap-1">
+                  <button type="button" data-edit-idea="${idea.id}" class="text-xs text-gray-400 hover:text-pine px-1.5 py-1">✏️</button>
+                  <button type="button" data-del-idea="${idea.id}" class="text-xs text-gray-400 hover:text-santa px-1.5 py-1">🗑️</button>
+                </div>
+              </div>
+              <h4 class="font-bold text-base text-gray-800">${escapeHTML(idea.title)}</h4>
+              <p class="text-xs sm:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">${escapeHTML(idea.desc)}</p>
+              ${idea.prep ? `<p class="text-xs text-pine bg-emerald-50/70 px-3 py-1.5 rounded-xl font-medium">⏱️ ${escapeHTML(idea.prep)}</p>` : ''}
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+              <span class="text-xs font-semibold text-gray-500">👤 ${escapeHTML(idea.author || '익명')}</span>
+              <button type="button" data-like-idea="${idea.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-snow-warm hover:bg-amber-100 active:scale-95 text-pine font-extrabold text-xs border border-amber-900/15 transition">
+                <span>👍</span> 좋아요 <span class="text-santa">${idea.likes || 0}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-idea-status]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await dbUpdate('ideas', sel.dataset.ideaStatus, { status: sel.value });
+          showToast(`상태가 '${sel.value}'(으)로 변경되었습니다.`);
+        });
+      });
+      grid.querySelectorAll('[data-like-idea]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = state.ideas.find(x => x.id === btn.dataset.likeIdea);
+          if (!item) return;
+          await dbUpdate('ideas', item.id, { likes: (item.likes || 0) + 1 });
+          showToast('👍 좋아요를 눌렀습니다!');
+        });
+      });
+      grid.querySelectorAll('[data-edit-idea]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.ideas.find(x => x.id === btn.dataset.editIdea);
+          if (!item) return;
+          openGenericModal('ideas', item.id, '💡 아이디어 수정', '아이디어 제목', item.title, '상세 설명', item.desc, '소요 시간 / 준비물', item.prep || '');
+        });
+      });
+      grid.querySelectorAll('[data-del-idea]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          askDelete('이 행사 아이디어를 삭제할까요?', async () => {
+            await dbDelete('ideas', btn.dataset.delIdea);
+            showToast('아이디어가 삭제되었습니다.', 'info');
+          });
+        });
+      });
+    }
+
+    // =========================================================
+    // 탭 전환 & 주요 폼 / 모달 이벤트 핸들러
+    // =========================================================
+
+    // 1. 좌측 사이드바 4개 탭 전환
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
+        });
+        document.querySelectorAll('.nav-tab-btn').forEach(b => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? 'nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition bg-santa text-white shadow-md border border-xmasgold/60'
+            : 'nav-tab-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold text-sm transition text-emerald-100 hover:bg-white/10 border border-transparent';
+          const badge = b.querySelector('span[id^="badge-"]');
+          if (badge) {
+            badge.className = isActive
+              ? 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-black/25 text-xmasgold-light'
+              : 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15 text-white';
+          }
+        });
+        closeSidebar();
+      });
+    });
+
+    // 2. 학급별 역할 분담 모달 & 필터
+    function openRoleModal(editId = null) {
+      const form = document.getElementById('role-modal-form');
+      form.reset();
+      document.getElementById('role-edit-id').value = editId || '';
+      if (editId) {
+        const item = state.roles.find(r => r.id === editId);
+        if (!item) return;
+        document.getElementById('role-modal-title').textContent = '👩‍🏫 역할 분담 수정';
+        document.getElementById('role-class').value = item.className || '2-1';
+        document.getElementById('role-teacher').value = item.teacher || '';
+        document.getElementById('role-task').value = item.task || '';
+        document.getElementById('role-due').value = item.due || '';
+        document.getElementById('role-status').value = item.status || '준비중';
+      } else {
+        document.getElementById('role-modal-title').textContent = '👩‍🏫 역할 분담 추가';
+        document.getElementById('role-teacher').value = state.myIdentity || '';
+        document.getElementById('role-due').value = '2026-12-20';
+      }
+      window.openModal('role-modal');
+    }
+
+    document.getElementById('open-role-modal-btn').addEventListener('click', () => openRoleModal(null));
+    document.getElementById('role-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('role-edit-id').value;
+      const payload = {
+        className: document.getElementById('role-class').value,
+        teacher: document.getElementById('role-teacher').value.trim(),
+        task: document.getElementById('role-task').value.trim(),
+        due: document.getElementById('role-due').value,
+        status: document.getElementById('role-status').value,
+      };
+      if (editId) {
+        await dbUpdate('roles', editId, payload);
+        showToast('역할 분담이 수정되었습니다.');
+      } else {
+        await dbAdd('roles', payload);
+        showToast('새 역할이 등록되었습니다! 📋');
+      }
+      window.closeModal('role-modal');
+    });
+
+    document.querySelectorAll('.role-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.roleFilter = btn.dataset.roleFilter;
+        document.querySelectorAll('.role-filter-btn').forEach(b => {
+          b.className = 'role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100';
+        });
+        btn.className = 'role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-pine text-white';
+        renderHQ();
+      });
+    });
+
+    // 3. 12월 작전 달력 일정 모달
+    function renderEventModalDayList(dateStr) {
+      const wrap = document.getElementById('event-day-existing');
+      const listEl = document.getElementById('event-day-list');
+      const dayEvents = state.events.filter(ev => ev.date === dateStr);
+      if (dayEvents.length === 0) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      listEl.innerHTML = dayEvents.map(ev => {
+        const st = EVENT_CAT_STYLE[ev.category] || EVENT_CAT_STYLE['회의'];
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-amber-900/10 text-xs">
+            <div class="min-w-0">
+              <span class="font-bold text-gray-800">${st.icon} ${escapeHTML(ev.title)}</span>
+              ${ev.memo ? `<p class="text-[11px] text-gray-500 truncate">${escapeHTML(ev.memo)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-modal-edit-ev="${ev.id}" class="px-1.5 py-0.5 rounded bg-snow-warm hover:bg-amber-100 text-[11px] font-bold text-pine">수정</button>
+              <button type="button" data-modal-del-ev="${ev.id}" class="px-1.5 py-0.5 rounded bg-red-50 hover:bg-red-100 text-[11px] font-bold text-santa">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-modal-edit-ev]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.events.find(x => x.id === btn.dataset.modalEditEv);
+          if (!item) return;
+          document.getElementById('event-modal-title').textContent = '📅 12월 작전 일정 수정';
+          document.getElementById('event-edit-id').value = item.id;
+          document.getElementById('event-date').value = item.date;
+          document.getElementById('event-category').value = item.category || '회의';
+          document.getElementById('event-title').value = item.title || '';
+          document.getElementById('event-owner').value = item.owner || '';
+          document.getElementById('event-memo').value = item.memo || '';
+          document.getElementById('event-submit-btn').textContent = '수정 저장';
+        });
+      });
+
+      listEl.querySelectorAll('[data-modal-del-ev]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          askDelete('이 달력 일정을 삭제할까요?', async () => {
+            await dbDelete('events', btn.dataset.modalDelEv);
+            renderEventModalDayList(dateStr);
+            showToast('일정이 삭제되었습니다.', 'info');
+          });
+        });
+      });
+    }
+
+    function openEventModal(dateStr = '2026-12-24') {
+      document.getElementById('event-modal-form').reset();
+      document.getElementById('event-edit-id').value = '';
+      document.getElementById('event-modal-title').textContent = `📅 ${dateStr.slice(5).replace('-', '월 ')}일 일정 관리`;
+      document.getElementById('event-date').value = dateStr;
+      document.getElementById('event-owner').value = state.myIdentity || '';
+      document.getElementById('event-submit-btn').textContent = '일정 저장';
+      renderEventModalDayList(dateStr);
+      window.openModal('event-modal');
+    }
+
+    document.getElementById('open-event-modal-btn').addEventListener('click', () => openEventModal('2026-12-24'));
+    document.getElementById('event-date').addEventListener('change', (e) => {
+      if (e.target.value) renderEventModalDayList(e.target.value);
+    });
+    document.getElementById('event-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('event-edit-id').value;
+      const payload = {
+        date: document.getElementById('event-date').value,
+        category: document.getElementById('event-category').value,
+        title: document.getElementById('event-title').value.trim(),
+        owner: document.getElementById('event-owner').value.trim() || state.myIdentity || '선생님',
+        memo: document.getElementById('event-memo').value.trim(),
+      };
+      if (editId) {
+        await dbUpdate('events', editId, payload);
+        showToast('달력 일정이 수정되었습니다! 📅');
+      } else {
+        await dbAdd('events', payload);
+        showToast('12월 달력에 일정이 등록되었습니다! 📅');
+      }
+      window.closeModal('event-modal');
+    });
+
+    // 4. 편지지 체크리스트 & 한 줄 공지 폼
+    document.getElementById('checklist-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('chk-title').value.trim();
+      if (!title) return;
+      await dbAdd('checklist', {
+        title,
+        owner: document.getElementById('chk-owner').value.trim() || state.myIdentity || '',
+        done: false,
+      });
+      document.getElementById('chk-title').value = '';
+      applyIdentityToInputs();
+      showToast('체크리스트 항목이 추가되었습니다! ✉️');
+    });
+
+    document.getElementById('notice-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = document.getElementById('notice-text').value.trim();
+      if (!text) return;
+      const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      await dbAdd('notices', {
+        text,
+        author: state.myIdentity || '선생님',
+        timeStr: nowStr,
+      });
+      document.getElementById('notice-text').value = '';
+      showToast('본부 공지가 등록되었습니다! 📢');
+    });
+
+    // 5. 선물 구매 모달, 예산 저장 & 엑셀(CSV) 다운로드
+    function openGiftModal(defaultTeam = null, editId = null) {
+      const form = document.getElementById('gift-modal-form');
+      form.reset();
+      document.getElementById('gift-edit-id').value = editId || '';
+      if (editId) {
+        const item = state.gifts.find(g => g.id === editId);
+        if (!item) return;
+        document.getElementById('gift-modal-title').textContent = '🎁 선물 상품 수정';
+        document.getElementById('gift-team').value = item.team || '생필품 팀';
+        document.getElementById('gift-owner').value = item.owner || '';
+        document.getElementById('gift-name').value = item.name || '';
+        document.getElementById('gift-qty').value = item.qty ?? 185;
+        document.getElementById('gift-price').value = item.price ?? 0;
+        document.getElementById('gift-total-override').value = getGiftTotal(item);
+        document.getElementById('gift-memo').value = item.memo || '';
+      } else {
+        document.getElementById('gift-modal-title').textContent = '🎁 선물 상품 등록';
+        if (defaultTeam) document.getElementById('gift-team').value = defaultTeam;
+        document.getElementById('gift-owner').value = state.myIdentity || '';
+        document.getElementById('gift-qty').value = STUDENT_COUNT;
+        document.getElementById('gift-price').value = 0;
+        document.getElementById('gift-total-override').value = 0;
+      }
+      window.openModal('gift-modal');
+    }
+
+    document.querySelectorAll('[data-open-gift-add]').forEach(btn => {
+      btn.addEventListener('click', () => openGiftModal(btn.dataset.openGiftAdd, null));
+    });
+
+    function syncGiftTotalInput() {
+      const qty = Number(document.getElementById('gift-qty').value) || 0;
+      const price = Number(document.getElementById('gift-price').value) || 0;
+      document.getElementById('gift-total-override').value = qty * price;
+    }
+    document.getElementById('gift-qty').addEventListener('input', syncGiftTotalInput);
+    document.getElementById('gift-price').addEventListener('input', syncGiftTotalInput);
+
+    document.getElementById('gift-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('gift-edit-id').value;
+      const qty = Number(document.getElementById('gift-qty').value) || 0;
+      const price = Number(document.getElementById('gift-price').value) || 0;
+      const total = Number(document.getElementById('gift-total-override').value) || (qty * price);
+      const payload = {
+        team: document.getElementById('gift-team').value,
+        owner: document.getElementById('gift-owner').value.trim() || state.myIdentity || '',
+        name: document.getElementById('gift-name').value.trim(),
+        qty,
+        price,
+        total,
+        memo: document.getElementById('gift-memo').value.trim(),
+      };
+      if (editId) {
+        await dbUpdate('gifts', editId, payload);
+        showToast('선물 상품이 수정되었습니다.');
+      } else {
+        await dbAdd('gifts', payload);
+        showToast('선물 상품이 등록되었습니다! 🎁');
+      }
+      window.closeModal('gift-modal');
+    });
+
+    document.getElementById('save-budget-btn').addEventListener('click', async () => {
+      const val = Number(document.getElementById('budget-input').value) || 0;
+      await dbSaveBudget(val);
+      showToast(`목표 예산이 ${formatKRW(val)}으로 저장되었습니다!`);
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const headers = ['담당 팀', '상품명', '수량', '단가(원)', '총 금액(원)', '담당 선생님', '구매 링크/메모'];
+      const rows = state.gifts.map(g => [
+        g.team || '',
+        g.name || '',
+        Number(g.qty) || 0,
+        Number(g.price) || 0,
+        getGiftTotal(g),
+        g.owner || '',
+        g.memo || '',
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '크리스마스_선물구매내역.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('선물 구매 내역을 CSV로 다운로드했습니다! 📥');
+    });
+
+    // 6. 편지 문구 포스트잇 색상 유틸리티, 개별 작성, 필터, 검색, 일괄 삭제
+    const POSTIT_COLOR_KEYS = ['lemon', 'mint', 'peach', 'pink', 'sky'];
+    const POSTIT_COLOR_LABELS = {
+      lemon: { name: '레몬', bg: 'bg-[#FFF7CC] border-[#F3E28A]' },
+      mint: { name: '민트', bg: 'bg-[#DCFCE7] border-[#A7F3D0]' },
+      peach: { name: '피치', bg: 'bg-[#FFEDD5] border-[#FED7AA]' },
+      pink: { name: '핑크', bg: 'bg-[#FCE7F3] border-[#FBCFE8]' },
+      sky: { name: '스카이', bg: 'bg-[#E0F2FE] border-[#BAE6FD]' },
+    };
+
+    function pickRandomPostitColor() {
+      return POSTIT_COLOR_KEYS[Math.floor(Math.random() * POSTIT_COLOR_KEYS.length)];
+    }
+
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        state.selectedColor = dot.dataset.color;
+        document.querySelectorAll('.color-dot').forEach(d => {
+          d.classList.remove('border-pine', 'scale-105', 'ring-2', 'ring-pine');
+          d.classList.add('border-transparent');
+        });
+        dot.classList.remove('border-transparent');
+        dot.classList.add('border-pine', 'scale-105');
+      });
+    });
+
+    document.getElementById('letter-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const content = document.getElementById('letter-content').value.trim();
+      if (!content) return;
+
+      const checker = buildExistingLetterChecker();
+      if (isDuplicateOrSimilarLetter(content, checker, true)) {
+        showToast('이미 동일한 문구가 보드에 등록되어 있습니다! 💌', 'error');
+        return;
+      }
+
+      const color = state.selectedColor === 'random' ? pickRandomPostitColor() : state.selectedColor;
+      await dbAdd('letters', {
+        content,
+        mood: document.getElementById('letter-mood').value,
+        author: document.getElementById('letter-author').value.trim() || state.myIdentity || '선생님',
+        color,
+        used: false,
+      });
+      document.getElementById('letter-content').value = '';
+      applyIdentityToInputs();
+      showToast('포스트잇이 보드에 붙었습니다! 📌');
+    });
+
+    document.querySelectorAll('.letter-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.letterFilter = btn.dataset.letterFilter;
+        document.querySelectorAll('.letter-filter-btn').forEach(b => {
+          b.className = 'letter-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700 hover:bg-amber-100';
+        });
+        btn.className = 'letter-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pine text-white shadow-xs';
+        renderLetters();
+      });
+    });
+
+    document.getElementById('letter-search').addEventListener('input', (e) => {
+      state.letterSearch = e.target.value;
+      renderLetters();
+    });
+
+    document.getElementById('letter-select-all-chk').addEventListener('change', (e) => {
+      const filtered = getFilteredLetters();
+      if (e.target.checked) {
+        filtered.forEach(l => state.selectedLetterIds.add(l.id));
+      } else {
+        filtered.forEach(l => state.selectedLetterIds.delete(l.id));
+      }
+      renderLetters();
+    });
+
+    document.getElementById('letter-clear-selection-btn').addEventListener('click', () => {
+      state.selectedLetterIds.clear();
+      renderLetters();
+    });
+
+    document.getElementById('letter-bulk-delete-btn').addEventListener('click', () => {
+      const ids = Array.from(state.selectedLetterIds);
+      if (ids.length === 0) return;
+      askDelete(`선택한 ${ids.length}개의 포스트잇을 한꺼번에 삭제할까요?`, async () => {
+        isBatching = true;
+        try {
+          const CHUNK_SIZE = 20;
+          for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+            await Promise.all(ids.slice(i, i + CHUNK_SIZE).map(id => dbDelete('letters', id)));
+          }
+          state.selectedLetterIds.clear();
+        } finally {
+          isBatching = false;
+          scheduleRender('letters');
+        }
+        showToast(`🗑️ 선택한 ${ids.length}개의 포스트잇을 삭제했습니다.`, 'info');
+      });
+    });
+
+    // =========================================================
+    // 편지 문구 중복·유사 판별 유틸리티 (공백/이모지 무시 + 어절·2글자 바이그램·앞부분 유사도 검사)
+    // =========================================================
+    const aiRecentShownTexts = new Set();
+
+    function normalizeLetterText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '');
+    }
+
+    function extractLetterTokens(str) {
+      return new Set(
+        String(str || '')
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 2)
+      );
+    }
+
+    function extractCharBigrams(norm) {
+      const set = new Set();
+      for (let i = 0; i < norm.length - 1; i++) {
+        set.add(norm.slice(i, i + 2));
+      }
+      return set;
+    }
+
+    function buildExistingLetterChecker(extraTexts = []) {
+      const normalizedSet = new Set();
+      const prefixSet = new Set();
+      const tokenList = [];
+      const bigramList = [];
+      const allTexts = [
+        ...state.letters.map(l => l.content || ''),
+        ...extraTexts,
+      ];
+      allTexts.forEach(txt => {
+        const norm = normalizeLetterText(txt);
+        if (!norm) return;
+        normalizedSet.add(norm);
+        if (norm.length >= 12) prefixSet.add(norm.slice(0, 9));
+        const tokens = extractLetterTokens(txt);
+        if (tokens.size > 0) tokenList.push(tokens);
+        const bigrams = extractCharBigrams(norm);
+        if (bigrams.size > 0) bigramList.push(bigrams);
+      });
+      return { normalizedSet, prefixSet, tokenList, bigramList };
+    }
+
+    // exactOnly=true: 정규화 완전 일치만 차단
+    // exactOnly=false: 앞부분 중복 + 어절 유사도(45% 이상) + 글자 바이그램 유사도(42% 이상)까지 엄격 차단
+    function isDuplicateOrSimilarLetter(candidateText, checker, exactOnly = false) {
+      const norm = normalizeLetterText(candidateText);
+      if (!norm) return true;
+      if (checker.normalizedSet.has(norm)) return true;
+
+      if (!exactOnly) {
+        // 시작 문구가 똑같은 패턴 차단
+        if (norm.length >= 12 && checker.prefixSet.has(norm.slice(0, 9))) {
+          return true;
+        }
+        // 어절 유사도 검사 (45% 이상 겹치면 유사 문구로 차단)
+        const candTokens = extractLetterTokens(candidateText);
+        if (candTokens.size >= 3) {
+          for (const existingTokens of checker.tokenList) {
+            let intersection = 0;
+            candTokens.forEach(t => { if (existingTokens.has(t)) intersection++; });
+            const minSize = Math.min(candTokens.size, existingTokens.size);
+            if (minSize >= 3 && (intersection / minSize) >= 0.45) {
+              return true;
+            }
+          }
+        }
+        // 2글자 바이그램 유사도 검사 (문장 구조가 비슷한 표현 차단)
+        const candBigrams = extractCharBigrams(norm);
+        if (candBigrams.size >= 10) {
+          for (const existingBigrams of checker.bigramList) {
+            let overlap = 0;
+            candBigrams.forEach(b => { if (existingBigrams.has(b)) overlap++; });
+            const minSize = Math.min(candBigrams.size, existingBigrams.size);
+            if (minSize >= 10 && (overlap / minSize) >= 0.42) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function registerLetterToChecker(text, checker) {
+      const norm = normalizeLetterText(text);
+      if (!norm) return;
+      checker.normalizedSet.add(norm);
+      if (norm.length >= 12) checker.prefixSet.add(norm.slice(0, 9));
+      const tokens = extractLetterTokens(text);
+      if (tokens.size > 0) checker.tokenList.push(tokens);
+      const bigrams = extractCharBigrams(norm);
+      if (bigrams.size > 0) checker.bigramList.push(bigrams);
+    }
+
+    // 엑셀 업로드 상태 변수
+    let excelRawRows = [];
+    let excelParsedItems = [];
+    let excelUploadMode = 'file';
+    let excelSkippedDupCount = 0;
+
+    // 엑셀 양식(.xlsx) 다운로드
+    document.getElementById('download-letter-template-btn').addEventListener('click', () => {
+      const sampleRows = [
+        ['편지 문구 (필수)', '분위기 (선택: 따뜻함/응원/명언·격언/크리스마스)', '작성자 (선택)'],
+        ['올 한 해 2학년 생활 정말 수고 많았어! 즐거운 크리스마스 보내길 바라 🎄', '따뜻함', '2-1 담임'],
+        ['언제나 밝은 에너지로 친구들을 웃게 해줘서 고마워. 3학년도 멋지게 응원할게! ✨', '응원', '2-2 담임'],
+        ['“별을 바라보는 사람은 어둠을 두려워하지 않는다.” 너만의 별을 향해 나아가는 따뜻한 겨울 되길! 📖✨', '명언·격언', '2-3 담임'],
+        ['반짝이는 트리 불빛처럼 너의 성탄절도 환하게 빛나길 축복해! 🎅🎁', '크리스마스', ''],
+      ];
+
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+        ws['!cols'] = [{ wch: 58 }, { wch: 30 }, { wch: 16 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '편지문구');
+        XLSX.writeFile(wb, '크리스마스_편지문구_업로드양식.xlsx');
+        showToast('엑셀 양식(.xlsx)을 다운로드했습니다! 📥');
+      } else {
+        // 라이브러리 미로드 시 CSV 폴백
+        const csv = '\uFEFF' + sampleRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '크리스마스_편지문구_업로드양식.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV 양식을 다운로드했습니다! 📥');
+      }
+    });
+
+    function buildParsedItemsFromRows(rows, skipHeader) {
+      const startIdx = skipHeader ? 1 : 0;
+      const items = [];
+      const checker = buildExistingLetterChecker();
+      excelSkippedDupCount = 0;
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const row = rows[i];
+        if (!Array.isArray(row)) continue;
+        const content = String(row[0] ?? '').trim();
+        if (!content) continue;
+
+        // 기존 보드 문구 및 엑셀 내 중복 행 자동 제외
+        if (isDuplicateOrSimilarLetter(content, checker, true)) {
+          excelSkippedDupCount++;
+          continue;
+        }
+        registerLetterToChecker(content, checker);
+
+        const mood = String(row[1] ?? '').trim() || '따뜻함';
+        const author = String(row[2] ?? '').trim() || state.myIdentity || '선생님';
+        items.push({
+          content,
+          mood,
+          author,
+          color: pickRandomPostitColor(),
+          used: false,
+        });
+      }
+      return items;
+    }
+
+    function renderExcelPreview() {
+      const wrap = document.getElementById('excel-preview-wrap');
+      const listEl = document.getElementById('excel-preview-list');
+      const countEl = document.getElementById('excel-preview-count');
+      const dupNoticeEl = document.getElementById('excel-dup-notice');
+      const confirmBtn = document.getElementById('excel-confirm-upload-btn');
+
+      countEl.textContent = excelParsedItems.length;
+      if (excelSkippedDupCount > 0) {
+        dupNoticeEl.textContent = `🛡️ 중복 ${excelSkippedDupCount}건 자동 제외`;
+        dupNoticeEl.classList.remove('hidden');
+      } else {
+        dupNoticeEl.classList.add('hidden');
+      }
+
+      if (excelParsedItems.length === 0) {
+        wrap.classList.toggle('hidden', excelSkippedDupCount === 0);
+        listEl.innerHTML = excelSkippedDupCount > 0
+          ? `<p class="text-center text-xs font-bold text-amber-700 py-4">입력된 문구가 모두 이미 보드에 등록되어 있어 중복 제외되었습니다.</p>`
+          : '';
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '📌 포스트잇 게시하기';
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `📌 ${excelParsedItems.length}개 포스트잇 한꺼번에 게시하기`;
+
+      const previewSlice = excelParsedItems.slice(0, 30);
+      listEl.innerHTML = previewSlice.map((item, idx) => {
+        const cInfo = POSTIT_COLOR_LABELS[item.color] || POSTIT_COLOR_LABELS.lemon;
+        return `
+          <div class="flex items-start justify-between gap-2 px-3 py-2 rounded-xl border ${cInfo.bg} text-xs">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-gray-800 break-words leading-snug"><span class="font-extrabold text-pine mr-1">${idx + 1}.</span>${escapeHTML(item.content)}</p>
+              <p class="text-[10px] text-gray-600 mt-0.5">#${escapeHTML(item.mood)} · ✍️ ${escapeHTML(item.author)}</p>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-gray-700 border border-black/10">${cInfo.name}</span>
+          </div>
+        `;
+      }).join('') + (excelParsedItems.length > 30
+        ? `<p class="text-center text-[11px] font-bold text-gray-500 py-1.5">... 외 ${excelParsedItems.length - 30}개 문구가 더 포함되어 있습니다!</p>`
+        : '');
+    }
+
+    function resetExcelUploadModal() {
+      excelRawRows = [];
+      excelParsedItems = [];
+      document.getElementById('excel-file-input').value = '';
+      document.getElementById('excel-selected-filename').classList.add('hidden');
+      document.getElementById('excel-paste-textarea').value = '';
+      renderExcelPreview();
+    }
+
+    function setExcelUploadMode(mode) {
+      excelUploadMode = mode;
+      const isFile = mode === 'file';
+      document.getElementById('excel-mode-file-panel').classList.toggle('hidden', !isFile);
+      document.getElementById('excel-mode-paste-panel').classList.toggle('hidden', isFile);
+      document.getElementById('excel-mode-file-btn').className = isFile
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-pine text-white shadow-xs transition'
+        : 'py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-pine transition';
+      document.getElementById('excel-mode-paste-btn').className = !isFile
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-pine text-white shadow-xs transition'
+        : 'py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-pine transition';
+
+      if (isFile) {
+        excelParsedItems = buildParsedItemsFromRows(excelRawRows, document.getElementById('excel-skip-header').checked);
+      } else {
+        parsePastedText();
+      }
+      renderExcelPreview();
+    }
+
+    document.getElementById('open-excel-upload-btn').addEventListener('click', () => {
+      resetExcelUploadModal();
+      setExcelUploadMode('file');
+      window.openModal('excel-upload-modal');
+    });
+    document.getElementById('excel-mode-file-btn').addEventListener('click', () => setExcelUploadMode('file'));
+    document.getElementById('excel-mode-paste-btn').addEventListener('click', () => setExcelUploadMode('paste'));
+
+    // 파일 읽기 및 파싱
+    function handleExcelFile(file) {
+      if (!file) return;
+      const nameBadge = document.getElementById('excel-selected-filename');
+      nameBadge.textContent = `📎 ${file.name}`;
+      nameBadge.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('엑셀 분석 도구를 불러오지 못했습니다. 복사→붙여넣기 탭을 이용해 주세요.', 'error');
+            return;
+          }
+          const data = new Uint8Array(ev.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          excelRawRows = rows.filter(r => Array.isArray(r) && String(r[0] ?? '').trim() !== '');
+
+          // 첫 번째 셀이 제목(헤더)인지 자동 감지
+          const firstCell = String(excelRawRows[0]?.[0] ?? '').trim().toLowerCase();
+          const looksLikeHeader = ['문구', '내용', '편지', '메시지', '텍스트', 'content', 'message', 'text'].some(k => firstCell.includes(k));
+          const skipChk = document.getElementById('excel-skip-header');
+          skipChk.checked = looksLikeHeader;
+
+          excelParsedItems = buildParsedItemsFromRows(excelRawRows, skipChk.checked);
+          renderExcelPreview();
+          if (excelParsedItems.length === 0) {
+            showToast('엑셀 A열에서 문구를 찾지 못했습니다. 파일을 확인해 주세요.', 'error');
+          }
+        } catch (err) {
+          console.error('Excel parse error:', err);
+          showToast('엑셀 파일을 읽는 중 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    const dropzone = document.getElementById('excel-dropzone');
+    const fileInput = document.getElementById('excel-file-input');
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => handleExcelFile(e.target.files[0]));
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('bg-emerald-100', 'border-pine');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('bg-emerald-100', 'border-pine');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('bg-emerald-100', 'border-pine');
+      handleExcelFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('excel-skip-header').addEventListener('change', (e) => {
+      excelParsedItems = buildParsedItemsFromRows(excelRawRows, e.target.checked);
+      renderExcelPreview();
+    });
+
+    // 복사→붙여넣기 파싱 (엑셀에서 여러 열을 복사한 경우 탭 구분도 지원)
+    function parsePastedText() {
+      const raw = document.getElementById('excel-paste-textarea').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = lines.map(line => line.split('\t'));
+      excelParsedItems = buildParsedItemsFromRows(rows, false);
+    }
+    document.getElementById('excel-paste-textarea').addEventListener('input', () => {
+      parsePastedText();
+      renderExcelPreview();
+    });
+
+    // 랜덤 색상 다시 섞기
+    document.getElementById('excel-reroll-colors-btn').addEventListener('click', () => {
+      excelParsedItems = excelParsedItems.map(item => ({ ...item, color: pickRandomPostitColor() }));
+      renderExcelPreview();
+    });
+
+    // 일괄 게시 실행 (20개씩 묶어 안전하고 깜빡임 없이 등록)
+    document.getElementById('excel-confirm-upload-btn').addEventListener('click', async () => {
+      if (excelParsedItems.length === 0) return;
+      const btn = document.getElementById('excel-confirm-upload-btn');
+      const total = excelParsedItems.length;
+      btn.disabled = true;
+
+      isBatching = true;
+      try {
+        const CHUNK_SIZE = 20;
+        for (let i = 0; i < total; i += CHUNK_SIZE) {
+          const chunk = excelParsedItems.slice(i, i + CHUNK_SIZE);
+          btn.textContent = `⏳ 게시 중... (${Math.min(i + chunk.length, total)} / ${total})`;
+          await Promise.all(chunk.map(item => dbAdd('letters', item)));
+        }
+      } catch (err) {
+        console.error('Bulk upload error:', err);
+        showToast('일부 문구 등록 중 오류가 발생했습니다.', 'error');
+      } finally {
+        isBatching = false;
+        scheduleRender();
+        btn.disabled = false;
+      }
+
+      window.closeModal('excel-upload-modal');
+      showToast(`🎉 총 ${total}개의 편지 문구가 랜덤 색상 포스트잇으로 게시되었습니다!`);
+    });
+
+    // =========================================================
+    // AI 크리스마스 편지 문구 자동 생성 (Gemini API + 유사 문구 엄격 차단 + 120+ 자체 엄선 풀)
+    // =========================================================
+    let aiGeneratedItems = [];
+
+    // 다정한 반말 → 따뜻한 존댓말 자동 변환 (자체 풀/조합 문구용)
+    function applyLetterTone(text, tone) {
+      if (tone !== '따뜻한 존댓말') return text;
+      return text
+        .replace(/보내길 바라(?=[!.\s]|$)/g, '보내길 바랍니다')
+        .replace(/되길 바라(?=[!.\s]|$)/g, '되길 바랍니다')
+        .replace(/있길 바라(?=[!.\s]|$)/g, '있길 바랍니다')
+        .replace(/가득하길 바라(?=[!.\s]|$)/g, '가득하길 바랍니다')
+        .replace(/채워지길 바라(?=[!.\s]|$)/g, '채워지길 바랍니다')
+        .replace(/기억하길 바라(?=[!.\s]|$)/g, '기억하길 바랍니다')
+        .replace(/응원할게(?=[!.\s]|$)/g, '응원할게요')
+        .replace(/기도할게(?=[!.\s]|$)/g, '기도할게요')
+        .replace(/기억할게(?=[!.\s]|$)/g, '기억할게요')
+        .replace(/축복할게(?=[!.\s]|$)/g, '축복할게요')
+        .replace(/빌어줄게(?=[!.\s]|$)/g, '빌어줄게요')
+        .replace(/기다릴게(?=[!.\s]|$)/g, '기다릴게요')
+        .replace(/보낼게(?=[!.\s]|$)/g, '보낼게요')
+        .replace(/응원해(?=[!.\s]|$)/g, '응원해요')
+        .replace(/축복해(?=[!.\s]|$)/g, '축복해요')
+        .replace(/고마워(?=[!.\s]|$)/g, '고마워요')
+        .replace(/대견해(?=[!.\s]|$)/g, '대견해요')
+        .replace(/믿어(?=[!.\s]|$)/g, '믿어요')
+        .replace(/사랑해(?=[!.\s]|$)/g, '사랑해요')
+        .replace(/자랑스러워(?=[!.\s]|$)/g, '자랑스러워요')
+        .replace(/행복했어(?=[!.\s]|$)/g, '행복했어요')
+        .replace(/고생 많았어(?=[!.\s]|$)/g, '고생 많았어요')
+        .replace(/수고 많았어(?=[!.\s]|$)/g, '수고 많았어요')
+        .replace(/잘하고 있어(?=[!.\s]|$)/g, '잘하고 있어요')
+        .replace(/보내렴(?=[!.\s]|$)/g, '보내세요')
+        .replace(/되렴(?=[!.\s]|$)/g, '되세요')
+        .replace(/만들자(?=[!.\s]|$)/g, '만들어요')
+        .replace(/나아가자(?=[!.\s]|$)/g, '나아가요')
+        .replace(/걸어가자(?=[!.\s]|$)/g, '걸어가요')
+        .replace(/만나자(?=[!.\s]|$)/g, '만나요')
+        .replace(/보내!(?=\s|$)/g, '보내세요!')
+        .replace(/멋져!(?=\s|$)/g, '멋져요!')
+        .replace(/최고야!(?=\s|$)/g, '최고예요!')
+        .replace(/괜찮아(?=[,!.\s]|$)/g, '괜찮아요')
+        .replace(/있단다(?=[!.\s]|$)/g, '있답니다')
+        .replace(/되었단다(?=[!.\s]|$)/g, '되었답니다')
+        .replace(/얻었단다(?=[!.\s]|$)/g, '얻었답니다')
+        .replace(/거야(?=[!.\s]|$)/g, '거예요')
+        .replace(/할게(?=[!.\s]|$)/g, '할게요')
+        .replace(/해줘(?=[!.\s]|$)/g, '해줘요');
+    }
+
+    // 120개 이상의 중학교 2학년 맞춤 엄선 문구 풀 (유머 제외 · 명언&격언 50개 + 따뜻함 26개 + 응원 24개 + 크리스마스 22개)
+    const FALLBACK_LETTER_POOL = [
+      // === 📖 명언 & 격언 (50개: 실제 명언/시구/속담 + 따뜻한 한마디) ===
+      { content: '“가장 중요한 것은 눈에 보이지 않아.”(어린 왕자) 겉으로 다 드러나지 않아도 매일 자라나는 너의 예쁜 마음을 응원해! 📖✨', mood: '명언·격언' },
+      { content: '“자세히 보아야 예쁘다. 오래 보아야 사랑스럽다. 너도 그렇다.”(나태주) 1년 동안 지켜본 너는 참 소중하고 빛나는 사람이란다. 📖💛', mood: '명언·격언' },
+      { content: '“고개를 숙이지 마라. 세상을 똑바로 정면으로 바라보라.”(헬렌 켈러) 당당하게 3학년을 맞이할 너를 믿고 응원할게! 📖🌟', mood: '명언·격언' },
+      { content: '“천 리 길도 한 걸음부터.”(속담) 올해 네가 내디딘 작은 발걸음들이 모여 분명 멋진 내일을 열어줄 거야! 📖🚶', mood: '명언·격언' },
+      { content: '“작은 일에 충실한 사람이 큰일에도 충실하다.”(격언) 매일의 학교생활을 성실하게 채워온 네가 참 대견해! 📖🌿', mood: '명언·격언' },
+      { content: '“별을 보려면 어둠이 필요하다.”(격언) 잠시 힘들고 캄캄했던 날도 네가 더 환하게 빛나기 위한 준비 과정이었을 거야. 📖🌌', mood: '명언·격언' },
+      { content: '“어제보다 나은 오늘, 오늘보다 빛나는 내일.”(격언) 조금씩 어른스러워지는 너의 15살 겨울을 진심으로 축복해! 📖❄️', mood: '명언·격언' },
+      { content: '“네가 무언가를 간절히 원할 때 온 우주는 그것을 이루도록 도와준다.”(파울로 코엘료) 네 꿈을 향한 발걸음을 늘 응원할게! 📖✨', mood: '명언·격언' },
+      { content: '“실수는 배움으로 가는 가장 정직한 문이다.”(제임스 조이스) 넘어져도 다시 일어설 줄 아는 용기를 잃지 않길 바라! 📖🚪', mood: '명언·격언' },
+      { content: '“겨울이 오면 봄이 멀지 않으리.”(퍼시 셸리) 추운 계절을 지나 더 따뜻하게 피어날 너의 새 학년을 기대할게! 📖🌸', mood: '명언·격언' },
+      { content: '“꿈을 꾸는 자만이 그 꿈을 닮아간다.”(격언) 마음속에 품은 소중한 꿈을 2027년에도 멋지게 키워가길 바라! 📖🌈', mood: '명언·격언' },
+      { content: '“친절은 세상에서 가장 아름다운 언어다.”(마크 트웨인) 주변을 다정하게 대하는 네 마음이 오래오래 빛나길 축복해! 📖🧣', mood: '명언·격언' },
+      { content: '“나무가 자라는 소리는 들리지 않지만, 계절이 바뀌면 훌쩍 커 있다.”(격언) 올 한 해 훌쩍 성장한 네가 정말 자랑스러워! 📖🌲', mood: '명언·격언' },
+      { content: '“행복은 목적지가 아니라 여행하는 방식이다.”(마거릿 리 런벡) 오늘 하루의 작은 기쁨을 누리는 크리스마스 보내렴! 📖🎄', mood: '명언·격언' },
+      { content: '“당신이 할 수 있다고 믿든, 할 수 없다고 믿든 당신이 옳다.”(헨리 포드) 스스로의 가능성을 굳게 믿는 새해가 되길 바라! 📖💪', mood: '명언·격언' },
+      { content: '“느리게 가는 것을 두려워하지 말고, 멈춰 서는 것을 두려워하라.”(공자) 너만의 속도로 꾸준히 걸어가는 모습이 가장 멋져! 📖🐢', mood: '명언·격언' },
+      { content: '“오늘 걷지 않으면 내일은 뛰어야 한다.”(격언) 하지만 오늘까지 열심히 걸어온 너는 이번 겨울 충분히 쉬어도 괜찮아! 📖☕', mood: '명언·격언' },
+      { content: '“진정한 발견은 새로운 땅을 찾는 것이 아니라 새로운 눈을 갖는 것이다.”(마르셀 프루스트) 세상을 호기심 가득한 눈으로 바라보길 바라! 📖👀', mood: '명언·격언' },
+      { content: '“비 온 뒤에 땅이 굳어진다.”(속담) 올해 겪었던 작은 고민들이 너를 더 단단하고 지혜로운 사람으로 만들어 줄 거야. 📖🌱', mood: '명언·격언' },
+      { content: '“태양을 바라보면 그림자는 네 뒤로 떨어진다.”(월트 휘트먼) 늘 밝은 희망 쪽을 바라보며 웃는 연말 보내렴! 📖☀️', mood: '명언·격언' },
+      { content: '“가장 큰 영광은 한 번도 실패하지 않는 것이 아니라, 넘어질 때마다 일어서는 데 있다.”(넬슨 만델라) 씩씩한 너를 언제나 응원해! 📖🏆', mood: '명언·격언' },
+      { content: '“우리가 두려워해야 할 것은 오직 두려움뿐이다.”(프랭클린 루스벨트) 새로운 도전 앞에서도 당당히 맞서는 멋진 중3이 되자! 📖🔥', mood: '명언·격언' },
+      { content: '“작은 촛불 하나가 온 방의 어둠을 몰아낸다.”(격언) 네 따뜻한 말 한마디가 주변 사람들에게 큰 빛이 된다는 걸 잊지 마! 📖🕯️', mood: '명언·격언' },
+      { content: '“흔들리지 않고 피는 꽃이 어디 있으랴.”(도종환) 가끔 흔들리고 고민하는 시간마저 네가 예쁘게 피어나는 과정이란다. 📖🌼', mood: '명언·격언' },
+      { content: '“배움에는 끝이 없고, 노력은 결코 배신하지 않는다.”(격언) 올 한 해 묵묵히 쌓아온 네 실력이 내년엔 크게 빛날 거야! 📖📚', mood: '명언·격언' },
+      { content: '“미소는 두 사람 사이의 가장 짧은 거리다.”(빅토르 보르게) 환한 웃음으로 좋은 인연을 많이 만드는 겨울 되길 바라! 📖😊', mood: '명언·격언' },
+      { content: '“자신을 사랑하는 것이 평생 이어질 로맨스의 시작이다.”(오스카 와일드) 누구보다 자기 자신을 아껴주는 성탄절 보내렴! 📖❤️', mood: '명언·격언' },
+      { content: '“바람이 불지 않으면 노를 저어라.”(라틴 격언) 스스로 길을 개척해 나가는 멋진 힘이 네 안에 이미 자라고 있어! 📖⛵', mood: '명언·격언' },
+      { content: '“시간은 우리가 가진 가장 값진 선물이다.”(격언) 다가오는 겨울방학, 소중한 사람들과 뜻깊은 시간으로 채워가길 바라! 📖⏳', mood: '명언·격언' },
+      { content: '“상상력은 지식보다 중요하다.”(아인슈타인) 엉뚱하고 반짝이는 너만의 아이디어를 마음껏 펼치는 새해가 되렴! 📖💡', mood: '명언·격언' },
+      { content: '“감사는 행복을 부르는 가장 좋은 열쇠다.”(격언) 올 한 해 고마웠던 순간들을 떠올리며 포근한 연말 보내길 바라! 📖🔑', mood: '명언·격언' },
+      { content: '“위대한 일은 충동이 아니라 작은 일들이 모여 이루어진다.”(빈센트 반 고흐) 네가 매일 쏟은 작은 정성을 선생님은 기억할게! 📖🎨', mood: '명언·격언' },
+      { content: '“네가 세상에 바라는 변화가 바로 네 자신이 되어라.”(마하트마 간디) 바르고 따뜻한 마음으로 세상을 밝히는 사람이 되길 바라! 📖🌍', mood: '명언·격언' },
+      { content: '“고난은 지나가고, 인내는 남는다.”(오귀스트 르누아르) 끝까지 포기하지 않고 버텨낸 올해의 네게 큰 박수를 보낼게! 📖👏', mood: '명언·격언' },
+      { content: '“좋은 친구는 인생의 가장 큰 보물이다.”(격언) 2학년 동안 쌓은 소중한 우정이 오래오래 따뜻하게 이어지길 축복해! 📖🤝', mood: '명언·격언' },
+      { content: '“시작이 반이다.”(속담) 망설였던 목표가 있다면 다가오는 새해에 가볍게 첫 발을 떼어보길 응원할게! 📖🚀', mood: '명언·격언' },
+      { content: '“지혜는 경청에서 시작된다.”(격언) 남의 이야기를 귀 기울여 듣는 네 깊은 마음이 앞으로 더 큰 신뢰를 가져다줄 거야. 📖🎧', mood: '명언·격언' },
+      { content: '“별을 향해 쏴라. 빗나가더라도 달에는 닿을 것이다.”(노먼 빈센트 필) 크고 멋진 꿈을 마음껏 그려보는 겨울 되렴! 📖🌙', mood: '명언·격언' },
+      { content: '“행동은 모든 성공의 기본 열쇠다.”(파블로 피카소) 생각에만 머물지 않고 용기 있게 실천하는 멋진 한 해가 되길 바라! 📖🎯', mood: '명언·격언' },
+      { content: '“아름다운 눈을 가지려면 남의 좋은 점을 보라.”(오드리 헵번) 타인의 장점을 먼저 발견하는 따뜻한 시선을 간직하렴! 📖🌷', mood: '명언·격언' },
+      { content: '“오늘이라는 날은 두 번 다시 오지 않는 선물이다.”(격언) 선물 같은 오늘 12월 24일, 마음 가득 행복을 담아 가길 바라! 📖🎁', mood: '명언·격언' },
+      { content: '“독서는 마음의 양식이다.”(격언) 따뜻한 이불 속에서 좋은 책 한 권과 함께 깊어지는 겨울방학 보내렴! 📖☕', mood: '명언·격언' },
+      { content: '“강한 자가 살아남는 것이 아니라, 변화하는 자가 살아남는다.”(찰스 다윈) 유연하게 배우고 성장하는 너의 내일을 응원해! 📖🦋', mood: '명언·격언' },
+      { content: '“희망은 깨어 있는 자의 꿈이다.”(아리스토텔레스) 어떤 날에도 마음속 희망의 불씨를 꺼뜨리지 않는 네가 되길 바라! 📖🔥', mood: '명언·격언' },
+      { content: '“정직함은 가장 첫 번째 지혜다.”(토머스 제퍼슨) 맑고 바른 마음을 지켜온 올해의 네 모습이 정말 자랑스러워! 📖💎', mood: '명언·격언' },
+      { content: '“어둠은 빛을 이길 수 없다.”(마틴 루터 킹) 환한 마음으로 주변을 비추는 네가 참 고맙고 대견해! 📖✨', mood: '명언·격언' },
+      { content: '“뿌린 대로 거둔다.”(속담) 2학년 동안 성실히 뿌려둔 노력의 씨앗이 내년엔 풍성한 열매로 돌아올 거야! 📖🌾', mood: '명언·격언' },
+      { content: '“기회는 준비된 자에게 찾아온다.”(루이 파스퇴르) 차근차근 실력을 다져가는 너에게 멋진 기회들이 찾아올 거라 믿어! 📖🌟', mood: '명언·격언' },
+      { content: '“인생은 속도가 아니라 방향이다.”(괴테) 조급해하지 말고 네가 진짜 좋아하는 방향을 천천히 찾아가는 겨울 되길 바라! 📖🧭', mood: '명언·격언' },
+      { content: '“마음이 따뜻한 사람 곁에는 늘 봄이 머문다.”(격언) 한겨울에도 주변을 포근하게 만드는 너에게 메리 크리스마스! 📖🌸', mood: '명언·격언' },
+
+      // === 🧣 따뜻함 & 감동 (26개) ===
+      { content: '2학년 한 해 동안 교실을 채워준 너의 밝은 미소 덕분에 선생님도 참 많이 행복했어. 포근한 성탄절 보내렴! 🧣✨', mood: '따뜻함' },
+      { content: '조용히 친구들을 배려하는 너의 다정한 마음씨를 선생님은 오래오래 기억할게. 따뜻한 겨울 보내! 💛🎄', mood: '따뜻함' },
+      { content: '아침마다 먼저 건네주던 반가운 인사가 하루를 시작하는 큰 힘이 되었단다. 진심으로 고마워! ☀️💌', mood: '따뜻함' },
+      { content: '서툴고 고민 많았던 순간들도 지나고 나면 너를 키워준 예쁜 추억이 될 거야. 1년 동안 정말 수고 많았어! 🧣🌸', mood: '따뜻함' },
+      { content: '차가운 겨울바람이 불어도 네 마음속만큼은 늘 핫초코처럼 훈훈하길 바라. 평안한 연말 보내렴! ☕❤️', mood: '따뜻함' },
+      { content: '중학교 2학년이라는 소중한 계절을 너와 함께 보낼 수 있어서 선생님은 참 행운이야. 늘 고마워! 💌✨', mood: '따뜻함' },
+      { content: '혼자 애쓰며 마음 졸였던 날들도 있겠지만 넌 이미 충분히 잘 해냈어. 올겨울은 스스로를 꼭 안아주렴! 🤗🧣', mood: '따뜻함' },
+      { content: '친구들의 이야기에 진심으로 귀 기울여 주던 네 선한 성품이 우리 반의 가장 큰 자랑이었단다. 💛🌿', mood: '따뜻함' },
+      { content: '수업 시간에 반짝이던 네 눈빛을 보며 선생님도 참 많은 보람과 에너지를 얻었단다. 정말 고마워! ✨📚', mood: '따뜻함' },
+      { content: '바쁜 학교생활 속에서도 자기만의 다정함을 잃지 않은 네가 참 멋져. 가족들과 따뜻한 성탄절 보내길 바라! 🕯️🧣', mood: '따뜻함' },
+      { content: '네 안에는 네가 생각하는 것보다 훨씬 크고 빛나는 보물이 숨어 있어. 스스로를 더 많이 사랑해 주렴! 💎❤️', mood: '따뜻함' },
+      { content: '힘들 때 묵묵히 친구 옆을 지켜주던 네 따뜻한 의리가 참 인상 깊었어. 복된 연말 되길 빌어줄게! 🤝🎄', mood: '따뜻함' },
+      { content: '봄에 처음 만났을 때보다 키도 마음도 훌쩍 자란 너를 보니 선생님은 가슴이 뭉클해. 정말 대견해! 🌱💛', mood: '따뜻함' },
+      { content: '때로는 결과보다 끝까지 걸어간 과정이 훨씬 더 값진 법이야. 최선을 다한 올해의 너를 칭찬해! 👏🧣', mood: '따뜻함' },
+      { content: '네가 웃을 때마다 주변 공기까지 환해지는 마법 같은 힘이 있다는 걸 알고 있니? 늘 그렇게 웃길 바라! 😊✨', mood: '따뜻함' },
+      { content: '말로 다 표현하지 못해도 선생님은 언제나 네 편이고 너를 진심으로 아낀단다. 따뜻한 크리스마스 보내! 💌❤️', mood: '따뜻함' },
+      { content: '작은 일에도 고맙다고 말할 줄 아는 네 예쁜 태도가 앞으로의 인생에 큰 복을 불러올 거야. 🌸🧣', mood: '따뜻함' },
+      { content: '교실 창가에 스미던 오후 햇살처럼 잔잔하고 편안한 위로를 주는 너와 함께해서 정말 좋았어! ☀️💛', mood: '따뜻함' },
+      { content: '올 한 해 네가 흘린 땀방울과 고민의 시간들이 헛되지 않도록 따뜻한 응원을 듬뿍 담아 보낼게! 🧣🎁', mood: '따뜻함' },
+      { content: '남과 비교하지 않아도 괜찮아. 너는 지금 모습 그대로도 충분히 빛나고 사랑받을 자격이 있단다. 🌟❤️', mood: '따뜻함' },
+      { content: '급식실 오가며 나누던 소소한 수다마저 선생님은 잊지 못할 추억으로 간직할게. 행복한 연말 보내렴! 🍲✨', mood: '따뜻함' },
+      { content: '누군가에게 다정한 사람이 되어준 만큼, 올겨울엔 너도 세상에서 가장 따뜻한 사랑을 돌려받길 바라! 🧣💕', mood: '따뜻함' },
+      { content: '지칠 땐 잠시 멈춰 숨을 고르고 겨울 하늘을 올려다보렴. 넌 생각보다 훨씬 멋지게 잘 걸어가고 있어! 🌌💛', mood: '따뜻함' },
+      { content: '올겨울 감기 걸리지 않게 목도리 꼭 두르고, 맛있는 것도 많이 먹으며 건강하게 방학 보내길 바라! 🧣🍊', mood: '따뜻함' },
+      { content: '1년 동안 같은 교실에서 울고 웃으며 쌓아온 모든 순간이 너에게 든든한 버팀목이 되기를 기도할게! 🏡✨', mood: '따뜻함' },
+      { content: '네가 건넨 사소한 친절이 누군가의 하루를 살렸을지도 몰라. 변함없이 따뜻한 사람으로 자라주렴! 🌷❤️', mood: '따뜻함' },
+
+      // === 💪 격려 & 새 학년 응원 (24개) ===
+      { content: '어려운 과제 앞에서도 포기하지 않고 끝까지 해낸 네 끈기가 정말 대견해. 다가오는 3학년도 응원할게! 💪🌟', mood: '응원' },
+      { content: '너만의 반짝이는 재능과 매력이 내년에는 더 넓은 무대에서 크게 펼쳐지길 진심으로 응원해! ✨🚀', mood: '응원' },
+      { content: '올해 심어둔 작은 성실함의 씨앗들이 내년엔 분명 멋진 꽃으로 피어날 거야. 언제나 너를 믿어! 🌸💪', mood: '응원' },
+      { content: '중학교 3학년이라는 새로운 출발선 앞에서도 지금처럼 당당하고 빛나는 네 모습 그대로 나아가자! 🚀✨', mood: '응원' },
+      { content: '가끔 속도가 느리게 느껴져도 괜찮아. 깊이 뿌리내린 나무일수록 거센 바람을 이기고 높게 자라거든! 🌲💪', mood: '응원' },
+      { content: '올해보다 내년이 훨씬 더 기대되는 멋진 사람! 크리스마스 선물처럼 반가운 성취가 가득하길 바라! 🎁🌟', mood: '응원' },
+      { content: '실패를 두려워하지 않고 새롭게 도전하던 네 용기를 선생님은 진심으로 존경하고 응원해! 🔥👏', mood: '응원' },
+      { content: '하얀 도화지 같은 새해에는 네가 원하는 색깔로 가장 멋진 꿈을 마음껏 그려 나가길 축복해! 🎨✨', mood: '응원' },
+      { content: '스스로 계획을 세우고 지켜내려 애쓰던 네 모습이 참 어른스러웠어. 내년엔 더 크게 도약할 거야! 📈💪', mood: '응원' },
+      { content: '지금의 고민들은 네가 더 나은 내일을 꿈꾸고 있다는 증거야. 자신감을 갖고 힘차게 걸어가자! 🏃✨', mood: '응원' },
+      { content: '아직 피어나지 않은 꽃봉오리처럼 네 안에는 무궁무진한 가능성이 숨 쉬고 있단다. 힘내자! 🌷🌟', mood: '응원' },
+      { content: '겨울방학 동안 몸도 마음도 튼튼하게 재충전해서 더 멋진 중3 형님·언니로 다시 만나자! 💪❄️', mood: '응원' },
+      { content: '남들이 보지 않는 곳에서도 묵묵히 제 몫을 다하는 네 태도가 앞으로의 가장 큰 무기가 될 거야! 💯✨', mood: '응원' },
+      { content: '어떤 선택을 하든 네 진심이 담겨 있다면 분명 좋은 길로 이어질 거야. 언제나 네 선택을 응원해! 🧭💛', mood: '응원' },
+      { content: '작은 성공의 경험들이 차곡차곡 쌓여 큰 자신감이 된단다. 새해에도 기분 좋은 성공을 많이 맛보길 바라! 🏆✨', mood: '응원' },
+      { content: '때로는 넘어져도 털고 일어나는 법을 배운 사람이 결국 끝까지 웃게 돼. 씩씩한 너를 믿어! 💪🌈', mood: '응원' },
+      { content: '네가 품은 호기심과 열정이 중학교 마지막 학년을 가장 빛나는 시간으로 만들어 줄 거야! 🔭🌟', mood: '응원' },
+      { content: '올해 부족했다고 느낀 점이 있다면 내년엔 더 크게 자랄 여지가 있다는 뜻이야. 멋지게 채워가자! 🌱💪', mood: '응원' },
+      { content: '스스로를 과소평가하지 마! 선생님이 본 너는 마음만 먹으면 무엇이든 해낼 수 있는 멋진 인재야! 💎🚀', mood: '응원' },
+      { content: '다가오는 2027년에는 네 노력 하나하나가 반짝이는 결실로 돌아오는 기적 같은 해가 되길 응원할게! ✨🎉', mood: '응원' },
+      { content: '힘든 오르막길을 오르고 나면 반드시 시원한 정상 풍경이 기다리고 있어. 끝까지 함께 힘내자! ⛰️💪', mood: '응원' },
+      { content: '네 목소리와 생각에 자신감을 가져도 괜찮아. 앞으로 더 많은 사람들이 네 이야기에 귀 기울일 거야! 🎤🌟', mood: '응원' },
+      { content: '어제의 나를 조금씩 뛰어넘는 것만으로도 충분히 위대한 성장이라는 걸 기억하길 바라! 🏅✨', mood: '응원' },
+      { content: '졸업을 향한 마지막 한 해도 건강하고 당당하게! 어디서든 빛날 너의 미래를 힘껏 응원할게! 🎓💪', mood: '응원' },
+
+      // === 🎄 크리스마스 감성 (22개) ===
+      { content: '반짝이는 트리 불빛처럼 너의 15살 겨울도 눈부시게 빛나길 진심으로 축복해! 메리 크리스마스! 🎄✨', mood: '크리스마스' },
+      { content: '종소리가 울려 퍼지는 성탄절 밤, 네 마음속 소중한 소원 하나가 꼭 이루어지길 기도할게! 🔔❄️', mood: '크리스마스' },
+      { content: '교실 창밖으로 내리는 하얀 눈꽃처럼 너에게도 기분 좋은 설렘이 소복소복 쌓이길 바라! ❄️💌', mood: '크리스마스' },
+      { content: '빨간 양말 속에 기쁨과 웃음과 행운을 가득 담아 보낼게! 행복 넘치는 12월 24일 보내! 🧦🎅', mood: '크리스마스' },
+      { content: '크리스마스이브의 두근거림처럼 앞으로의 날들도 설레는 기쁨으로 가득 채워지길 축복해! 🎅🔔', mood: '크리스마스' },
+      { content: '캐롤 선율처럼 경쾌하고 기분 좋은 일들만 올겨울 네 곁에 오래오래 머물길 응원해! 🎵🎄', mood: '크리스마스' },
+      { content: '산타의 선물 보따리보다 더 넉넉한 행복이 올 성탄절 너와 가족들에게 찾아가길 기도할게! 🎁❤️', mood: '크리스마스' },
+      { content: '2학년 크리스마스 대작전의 진짜 주인공은 바로 너! 소중한 사람들과 잊지 못할 추억 만들자! 🎄📸', mood: '크리스마스' },
+      { content: '별빛이 내려앉은 고요한 겨울밤처럼 네 마음에도 평온하고 포근한 쉼이 찾아오길 바라! 🌠❄️', mood: '크리스마스' },
+      { content: '달콤한 케이크 한 조각처럼 부드럽고 기분 좋은 행복이 가득한 성탄절 되렴! 🎂🎄', mood: '크리스마스' },
+      { content: '하얀 눈 위에 첫 발자국을 남기듯, 설레는 마음으로 멋진 새해를 맞이하는 성탄절 보내! 👣❄️', mood: '크리스마스' },
+      { content: '크리스마스 트리의 가장 높은 별처럼 네 꿈도 환하게 반짝이며 길을 비춰주길 축복해! ⭐🎄', mood: '크리스마스' },
+      { content: '올 한 해 착하고 성실하게 자라준 너에게 세상의 모든 따뜻한 기적이 선물처럼 찾아오길 바라! 🎁✨', mood: '크리스마스' },
+      { content: '화이트 크리스마스가 아니어도 괜찮아, 네 환한 미소가 이미 가장 예쁜 겨울 풍경이니까! ⛄💛', mood: '크리스마스' },
+      { content: '루돌프의 썰매가 닿는 곳마다 웃음이 번지듯, 네가 가는 곳마다 기분 좋은 행운이 함께하길! 🦌🎄', mood: '크리스마스' },
+      { content: '초록빛 전나무처럼 사계절 내내 변치 않는 건강과 푸르른 꿈을 간직하길 바라! 메리 크리스마스! 🌲🎅', mood: '크리스마스' },
+      { content: '따뜻한 벽난로 불빛 같은 정겨움이 올 성탄절 너의 집안에 가득 채워지길 축복해! 🔥🏠', mood: '크리스마스' },
+      { content: '12월의 찬 공기 속에서도 마음만은 봄날처럼 화사한 최고의 크리스마스 보내렴! ❄️🌷', mood: '크리스마스' },
+      { content: '선물 상자를 열 때의 반짝이는 기쁨이 다가오는 새해 내내 너와 함께하기를 빌어줄게! 🎀✨', mood: '크리스마스' },
+      { content: '고마운 사람들에게 따뜻한 인사 나누며 마음까지 배부른 행복한 성탄절 보내길 바라! 💌🎄', mood: '크리스마스' },
+      { content: '은은한 촛불처럼 조용하지만 깊은 감동이 있는 아름다운 크리스마스이브가 되렴! 🕯️🌟', mood: '크리스마스' },
+      { content: '하늘에서 내려오는 수많은 눈송이만큼 셀 수 없는 축복이 네 앞날에 쏟아지길 기도할게! ❄️🎅', mood: '크리스마스' },
+    ];
+
+    // 120개 풀을 모두 쓴 뒤 180~200개 이상 대량 생성 시에도 겹치지 않도록 조합하는 확장 풀 (유머 없음)
+    const EXTRA_QUOTES_FOR_DYNAMIC = [
+      '“성공은 매일 반복한 작은 노력들의 합이다.”(로버트 콜리어)',
+      '“배우는 것을 멈추는 순간 성장은 멈춘다.”(격언)',
+      '“진심은 언제나 통한다.”(격언)',
+      '“용기는 두려움이 없는 것이 아니라 두려움을 이겨내는 것이다.”(마크 트웨인)',
+      '“오늘의 땀방울은 내일의 웃음꽃이 된다.”(격언)',
+      '“세상에서 가장 값진 여행은 자기 자신을 알아가는 여행이다.”(격언)',
+      '“작은 친절도 받는 이에게는 큰 기적이 된다.”(격언)',
+      '“구름 뒤에는 언제나 푸른 하늘이 기다리고 있다.”(격언)',
+      '“지혜로운 사람은 실패에서도 보물을 찾아낸다.”(격언)',
+      '“꾸준함은 재능을 이기는 가장 조용한 힘이다.”(격언)',
+      '“마음을 열면 세상이 더 넓고 따뜻해진다.”(격언)',
+      '“오늘 심은 감사 하나가 내일의 큰 행복으로 자란다.”(격언)',
+      '“스스로를 믿는 순간 기적은 이미 시작된다.”(괴테)',
+      '“열정은 불가능을 가능으로 바꾸는 불꽃이다.”(격언)',
+      '“좋은 습관은 평생을 지켜주는 든든한 친구다.”(격언)',
+      '“빛을 따르는 사람은 길을 잃지 않는다.”(격언)',
+      '“겸손은 사람을 가장 빛나게 만드는 아름다운 옷이다.”(격언)',
+      '“하루에 한 가지씩 감사하면 삶이 축제가 된다.”(격언)',
+      '“도전하는 청춘에게는 실패마저 빛나는 훈장이다.”(격언)',
+      '“가장 아름다운 음악은 서로를 응원하는 목소리다.”(격언)',
+    ];
+
+    const QUOTE_CLOSERS = [
+      '이 말처럼 다가오는 새해에도 너만의 빛을 마음껏 펼치길 응원해! 📖✨',
+      '올겨울 이 한 문장을 마음속에 품고 더 단단하게 성장하길 바라! 📖🌟',
+      '멋진 3학년을 준비하는 너에게 꼭 전해주고 싶었던 문장이야. 메리 크리스마스! 📖🎄',
+      '1년 동안 열심히 달려온 네게 따뜻한 격려로 다가가길 기도할게! 📖💛',
+      '소중한 겨울방학 동안 이 말을 떠올리며 스스로를 아껴주렴! 📖🧣',
+      '언제나 바르고 멋지게 자라나는 너의 앞날을 진심으로 축복해! 📖🌸',
+    ];
+
+    const DYNAMIC_PARTS = {
+      '따뜻함': {
+        open: ['한 해의 마지막 장을 넘기며', '소복이 눈이 내려앉는 12월에', '포근한 겨울 햇살을 닮은 너에게', '따뜻한 차 한 잔의 온기처럼', '함께한 교실의 계절을 떠올리며', '고운 마음씨를 지닌 너에게'],
+        mid: ['지난 1년 동안 네가 보여준 성실함과 배려가 모두에게 큰 힘이 되었단다.', '네가 건넨 따뜻한 말과 표정이 우리 반을 더욱 행복한 공간으로 만들어 주었어.', '바쁜 날들 속에서도 서로를 챙기던 네 예쁜 마음이 오래오래 기억에 남을 거야.', '묵묵히 자기 자리를 지켜준 네 존재만으로도 선생님은 늘 든든하고 고마웠어.'],
+        close: ['사랑하는 사람들과 평안한 성탄절 보내렴! 🧣❤️', '마음 가득 포근함이 채워지는 연말 되길 바라! ☕✨', '올겨울 건강하고 따뜻한 추억 많이 만들자! 💌🎄'],
+      },
+      '응원': {
+        open: ['새로운 중3의 문을 여는 너에게', '무한한 가능성을 품은 너에게', '어제보다 한 뼘 더 자란 너에게', '빛나는 꿈을 향해 걷는 너에게', '묵묵히 최선을 다해온 너에게', '당당한 내일을 그려가는 너에게'],
+        mid: ['지금 차곡차곡 쌓아 올린 실력이 내년엔 눈부신 결실로 활짝 피어날 거야.', '어떤 낯선 도전 앞에서도 지혜롭게 헤쳐 나갈 힘이 네 안에 충분히 자리 잡고 있어.', '조급해하지 않고 너만의 속도로 꾸준히 나아가면 반드시 원하는 곳에 닿을 거야.', '선생님은 언제 어디서나 너의 가능성을 굳게 믿고 가장 크게 박수 보낼게.'],
+        close: ['다가오는 2027년도 멋지게 날아오르자! 💪🌟', '더 찬란하게 빛날 새 학년을 진심으로 응원해! 🚀✨', '자신감 가득 안고 힘차게 나아가길 바라! 🏆🎄'],
+      },
+      '크리스마스': {
+        open: ['종소리가 은은히 울리는 12월 24일,', '트리 꼭대기 별빛이 빛나는 오늘,', '하얀 눈송이가 춤추는 성탄절에', '설렘 가득한 겨울밤을 맞아', '축복이 내려앉는 크리스마스이브에', '반짝이는 겨울 불빛 아래에서'],
+        mid: ['네 하루하루가 아름다운 캐롤처럼 경쾌한 기쁨으로 채워지길 바라.', '마음속에 소중히 간직한 예쁜 소원들이 선물처럼 이루어지길 기도할게.', '기분 좋은 깜짝 행운과 따뜻한 웃음이 올겨울 네 곁을 가득 채우길 축복해.', '15살의 이 겨울이 평생 꺼내 보고 싶은 반짝이는 추억으로 남길 바라.'],
+        close: ['행복이 넘치는 메리 크리스마스! 🎄🔔', '설렘 가득한 성탄절 보내길 바라! 🎅🎁', '반짝반짝 빛나는 겨울 되렴! ❄️✨'],
+      },
+    };
+
+    function getUniqueFallbackLetters(mood, tone, count, checker) {
+      const moods = ['따뜻함', '응원', '명언·격언', '크리스마스'];
+      const orderedPool = mood === '골고루'
+        ? [...FALLBACK_LETTER_POOL].sort(() => Math.random() - 0.5)
+        : [
+            ...FALLBACK_LETTER_POOL.filter(x => x.mood === mood).sort(() => Math.random() - 0.5),
+            ...FALLBACK_LETTER_POOL.filter(x => x.mood !== mood).sort(() => Math.random() - 0.5),
+          ];
+
+      const results = [];
+
+      // 1단계: 120개 엄선 풀에서 기존 보드·최근 추천과 겹치지 않는 문구만 선별
+      for (const item of orderedPool) {
+        if (results.length >= count) break;
+        const formatted = applyLetterTone(item.content, tone);
+        if (!isDuplicateOrSimilarLetter(formatted, checker, false)) {
+          registerLetterToChecker(formatted, checker);
+          results.push({
+            content: formatted,
+            mood: mood === '골고루' ? item.mood : mood,
+          });
+        }
+      }
+
+      // 2단계: 120개 풀 소진 이후에도 180~200개 이상 무중복 보충 (명언·격언 포함)
+      let safety = 0;
+      while (results.length < count && safety < 400) {
+        safety++;
+        const targetMood = mood === '골고루' ? moods[results.length % moods.length] : mood;
+        let rawText = '';
+
+        if (targetMood === '명언·격언') {
+          const q = EXTRA_QUOTES_FOR_DYNAMIC[Math.floor(Math.random() * EXTRA_QUOTES_FOR_DYNAMIC.length)];
+          const cl = QUOTE_CLOSERS[Math.floor(Math.random() * QUOTE_CLOSERS.length)];
+          rawText = `${q} ${cl}`;
+        } else {
+          const pack = DYNAMIC_PARTS[targetMood] || DYNAMIC_PARTS['따뜻함'];
+          const o = pack.open[Math.floor(Math.random() * pack.open.length)];
+          const m = pack.mid[Math.floor(Math.random() * pack.mid.length)];
+          const c = pack.close[Math.floor(Math.random() * pack.close.length)];
+          rawText = `${o} ${m} ${c}`;
+        }
+
+        const formatted = applyLetterTone(rawText, tone);
+        const strictCheck = safety < 220 ? false : true;
+        if (!isDuplicateOrSimilarLetter(formatted, checker, strictCheck)) {
+          registerLetterToChecker(formatted, checker);
+          results.push({ content: formatted, mood: targetMood });
+        }
+      }
+
+      return results;
+    }
+
+    // Gemini API 호출 (유머 제외 · 명언&격언 포함 · 중복/유사 문구 엄격 방지)
+    async function callGeminiLetterGenerator({ mood, tone, count, keyword, existingTexts = [] }) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      // 중복 필터링 후에도 요청 개수를 채울 수 있도록 여유분 요청 (1회 최대 25개)
+      const requestCount = Math.min(25, count + Math.max(3, Math.ceil(count * 0.35)));
+      const avoidSamples = existingTexts.slice(-80);
+      const avoidBlock = avoidSamples.length > 0
+        ? `\n\n[절대 중복·유사 금지 목록 - 이미 등록되었거나 제안된 문구들]\n아래 문구들과 표현, 문장 시작, 핵심 비유, 인용한 명언이 겹치지 않도록 완전히 새로운 소재와 어휘로 작성하세요:\n${avoidSamples.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+        : '';
+
+      const systemPrompt = "당신은 중학교 2학년 담임 선생님들을 돕는 품격 있고 따뜻한 교육 콘텐츠 작가입니다. 학생들에게 진심 어린 감동과 용기를 주는 1~2문장 분량의 한국어 크리스마스 편지 문구를 작성합니다. 놀리거나 장난치는 유머·농담 표현은 절대 사용하지 마세요. 모든 문구는 시작 표현, 문장 구조, 핵심 비유, 인용 명언이 서로 절대 겹치지 않게 독창적으로 다양하게 작성하고, 어울리는 이모지 1~2개를 자연스럽게 포함하세요.";
+      const moodGuide = mood === '골고루'
+        ? "'따뜻함', '응원', '명언·격언', '크리스마스' 4가지 분위기를 균형 있게 골고루 섞어서"
+        : `'${mood}' 분위기에 맞춰서`;
+      const quoteRule = (mood === '명언·격언' || mood === '골고루')
+        ? "\n- 명언·격언 규칙: mood가 '명언·격언'인 문구는 반드시 실제 유명한 명언, 시구, 또는 속담·격언을 “...” 큰따옴표로 짧게 인용(출처 괄호 표기)한 뒤, 중학교 2학년 학생을 향한 따뜻한 크리스마스·새 학년 응원 한 문장을 자연스럽게 이어서 작성할 것. 인용하는 명언과 인물/출처는 매번 서로 다르게 선택할 것."
+        : '';
+      const keywordGuide = keyword ? `\n- 추가 반영 키워드/요청: "${keyword}"` : '';
+
+      const userPrompt = `중학교 2학년 학생들에게 줄 크리스마스 편지 문구를 서로 전혀 비슷하지 않게 ${requestCount}개 생성해 주세요.
+조건:
+- 분위기: ${moodGuide} 작성 (각 항목의 mood 필드는 반드시 '따뜻함', '응원', '명언·격언', '크리스마스' 중 하나로 지정. 유머는 절대 제외)
+- 말투: ${tone}
+- 분량: 편지지에 적기 좋은 1~2문장 (45~105자 내외)
+- 다양성 규칙: 문장의 첫 단어, 비유 소재, 끝맺음 표현을 매 문장마다 다르게 하여 180명에게 나누어 주어도 겹치는 느낌이 없도록 할 것${quoteRule}${keywordGuide}${avoidBlock}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature: 1.0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                content: { type: "STRING" },
+                mood: { type: "STRING" }
+              },
+              propertyOrdering: ["content", "mood"]
+            }
+          }
+        }
+      };
+
+      const delays = [1000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 14000);
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!response.ok) {
+            if (response.status === 400 || response.status === 401 || response.status === 403) {
+              return null;
+            }
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          const parsed = JSON.parse(text);
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Invalid JSON array');
+
+          const validMoods = ['따뜻함', '응원', '명언·격언', '크리스마스'];
+          return parsed.map(item => ({
+            content: String(item.content || '').trim(),
+            mood: validMoods.includes(item.mood) ? item.mood : (mood === '골고루' ? '따뜻함' : mood),
+          })).filter(item => item.content);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          } else {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    function renderAiGenList() {
+      const wrap = document.getElementById('ai-gen-result-wrap');
+      const listEl = document.getElementById('ai-gen-list');
+      const totalEl = document.getElementById('ai-total-count');
+      const selEl = document.getElementById('ai-selected-count');
+      const pubBtn = document.getElementById('ai-publish-btn');
+
+      if (aiGeneratedItems.length === 0) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        pubBtn.disabled = true;
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      const selectedCount = aiGeneratedItems.filter(i => i.selected).length;
+      totalEl.textContent = aiGeneratedItems.length;
+      selEl.textContent = selectedCount;
+      pubBtn.disabled = selectedCount === 0;
+      pubBtn.textContent = selectedCount > 0
+        ? `📌 선택한 ${selectedCount}개 랜덤 색상 포스트잇으로 게시하기`
+        : '게시할 문구를 선택해 주세요';
+
+      listEl.innerHTML = aiGeneratedItems.map((item, idx) => {
+        const cInfo = POSTIT_COLOR_LABELS[item.color] || POSTIT_COLOR_LABELS.lemon;
+        const mIcon = MOOD_ICONS[item.mood] || '💌';
+        return `
+          <div class="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border ${cInfo.bg} ${item.selected ? '' : 'opacity-50'} transition">
+            <input type="checkbox" data-ai-chk="${idx}" ${item.selected ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-santa rounded cursor-pointer shrink-0" />
+            <div class="min-w-0 flex-1 space-y-1">
+              <p class="text-xs font-medium text-gray-800 leading-relaxed break-words">${escapeHTML(item.content)}</p>
+              <div class="flex items-center gap-1.5 text-[10px] font-bold text-gray-600">
+                <span class="px-1.5 py-0.5 rounded bg-white/75 border border-black/5">${mIcon} #${escapeHTML(item.mood)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/75 border border-black/5">🎨 ${cInfo.name}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-ai-chk]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const i = Number(chk.dataset.aiChk);
+          if (aiGeneratedItems[i]) {
+            aiGeneratedItems[i].selected = chk.checked;
+            renderAiGenList();
+          }
+        });
+      });
+    }
+
+    // 모달 열기
+    document.getElementById('open-ai-letter-btn').addEventListener('click', () => {
+      aiGeneratedItems = [];
+      document.getElementById('ai-gen-loading').classList.add('hidden');
+      const dedupBadge = document.getElementById('ai-dedup-badge');
+      if (dedupBadge) {
+        dedupBadge.innerHTML = `<span>🛡️</span> 현재 보드 <strong>${state.letters.length}개</strong> 문구와 중복·유사 문구 자동 차단 적용 중`;
+      }
+      renderAiGenList();
+      window.openModal('ai-letter-modal');
+    });
+
+    // AI 문구 생성 실행 (중복·유사 문구 자동 필터링 및 보충, 오류 시에도 멈춤 방지)
+    document.getElementById('ai-generate-run-btn').addEventListener('click', async () => {
+      const mood = document.getElementById('ai-gen-mood').value;
+      const tone = document.getElementById('ai-gen-tone').value;
+      const count = Number(document.getElementById('ai-gen-count').value) || 10;
+      const keyword = document.getElementById('ai-gen-keyword').value.trim();
+
+      const runBtn = document.getElementById('ai-generate-run-btn');
+      const loadingEl = document.getElementById('ai-gen-loading');
+      const resultWrap = document.getElementById('ai-gen-result-wrap');
+
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ 생성 중...';
+      loadingEl.classList.remove('hidden');
+      resultWrap.classList.add('hidden');
+
+      let filteredDupCount = 0;
+      let usedFallback = false;
+
+      try {
+        // 보드의 기존 문구 + 방금 전 생성됐던 문구들까지 모두 중복 검사 대상에 포함
+        const extraExisting = Array.from(aiRecentShownTexts);
+        const checker = buildExistingLetterChecker(extraExisting);
+        const existingTextsForPrompt = [
+          ...state.letters.map(l => l.content || ''),
+          ...extraExisting,
+        ].filter(Boolean);
+
+        const rawAiItems = await callGeminiLetterGenerator({
+          mood,
+          tone,
+          count,
+          keyword,
+          existingTexts: existingTextsForPrompt,
+        });
+
+        const uniqueItems = [];
+
+        if (rawAiItems && rawAiItems.length > 0) {
+          for (const item of rawAiItems) {
+            if (uniqueItems.length >= count) break;
+            if (!isDuplicateOrSimilarLetter(item.content, checker, false)) {
+              registerLetterToChecker(item.content, checker);
+              uniqueItems.push(item);
+            } else {
+              filteredDupCount++;
+            }
+          }
+        } else {
+          usedFallback = true;
+        }
+
+        // 중복 제거 후 요청 개수보다 부족하면 중복 없는 엄선/조합 문구로 자동 보충
+        if (uniqueItems.length < count) {
+          const needed = count - uniqueItems.length;
+          const extraFallback = getUniqueFallbackLetters(mood, tone, needed, checker);
+          uniqueItems.push(...extraFallback);
+        }
+
+        // 이번 생성 결과도 최근 노출 목록에 기록해 [다시 생성하기] 시 중복 방지
+        uniqueItems.forEach(item => aiRecentShownTexts.add(item.content));
+
+        aiGeneratedItems = uniqueItems.map(item => ({
+          content: item.content,
+          mood: item.mood,
+          author: state.myIdentity ? `${state.myIdentity} (AI 추천)` : '산타 AI 🎅',
+          color: pickRandomPostitColor(),
+          used: false,
+          selected: true,
+        }));
+
+        if (usedFallback) {
+          showToast(`중복·유사 문구 없는 엄선 추천 문구 ${aiGeneratedItems.length}개를 준비했습니다! 🎄`);
+        } else if (filteredDupCount > 0) {
+          showToast(`✨ 유사·중복 문구 ${filteredDupCount}건을 걸러내고 새로운 ${aiGeneratedItems.length}개를 생성했습니다!`);
+        } else {
+          showToast(`✨ 기존 보드와 겹치지 않는 새로운 문구 ${aiGeneratedItems.length}개를 생성했습니다!`);
+        }
+      } catch (err) {
+        console.error('AI letter generation error:', err);
+        const checker = buildExistingLetterChecker(Array.from(aiRecentShownTexts));
+        const fallback = getUniqueFallbackLetters(mood, tone, count, checker);
+        fallback.forEach(item => aiRecentShownTexts.add(item.content));
+        aiGeneratedItems = fallback.map(item => ({
+          content: item.content,
+          mood: item.mood,
+          author: state.myIdentity ? `${state.myIdentity} (AI 추천)` : '산타 AI 🎅',
+          color: pickRandomPostitColor(),
+          used: false,
+          selected: true,
+        }));
+        showToast(`중복 없는 추천 문구 ${aiGeneratedItems.length}개를 바로 준비했습니다! 🎄`);
+      } finally {
+        loadingEl.classList.add('hidden');
+        runBtn.disabled = false;
+        runBtn.textContent = '✨ 다시 생성하기';
+        renderAiGenList();
+      }
+    });
+
+    // 전체 선택/해제 & 색상 다시 섞기
+    document.getElementById('ai-toggle-all-btn').addEventListener('click', () => {
+      const allChecked = aiGeneratedItems.every(i => i.selected);
+      aiGeneratedItems.forEach(i => { i.selected = !allChecked; });
+      renderAiGenList();
+    });
+    document.getElementById('ai-reroll-colors-btn').addEventListener('click', () => {
+      aiGeneratedItems = aiGeneratedItems.map(i => ({ ...i, color: pickRandomPostitColor() }));
+      renderAiGenList();
+    });
+
+    // 선택한 AI 문구 랜덤 색상 포스트잇으로 일괄 게시 (게시 직전 최종 중복 체크)
+    document.getElementById('ai-publish-btn').addEventListener('click', async () => {
+      const selected = aiGeneratedItems.filter(i => i.selected);
+      if (selected.length === 0) return;
+
+      // 다른 선생님이 방금 올린 문구와 겹치지 않도록 게시 직전 최종 검사
+      const liveChecker = buildExistingLetterChecker();
+      const targets = [];
+      let skipped = 0;
+      for (const item of selected) {
+        if (isDuplicateOrSimilarLetter(item.content, liveChecker, true)) {
+          skipped++;
+        } else {
+          registerLetterToChecker(item.content, liveChecker);
+          targets.push(item);
+        }
+      }
+
+      if (targets.length === 0) {
+        showToast('선택한 문구가 이미 모두 보드에 등록되어 있습니다. 새로 생성해 보세요!', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('ai-publish-btn');
+      btn.disabled = true;
+      btn.textContent = `⏳ ${targets.length}개 포스트잇 게시 중...`;
+
+      isBatching = true;
+      try {
+        await Promise.all(targets.map(({ content, mood, author, color, used }) =>
+          dbAdd('letters', { content, mood, author, color, used })
+        ));
+      } catch (err) {
+        console.error('AI letter publish error:', err);
+        showToast('게시 중 오류가 발생했습니다.', 'error');
+      } finally {
+        isBatching = false;
+        scheduleRender();
+        btn.disabled = false;
+      }
+
+      window.closeModal('ai-letter-modal');
+      showToast(skipped > 0
+        ? `🎉 중복 ${skipped}건을 제외하고 ${targets.length}개의 포스트잇을 게시했습니다!`
+        : `🎉 ${targets.length}개의 포스트잇이 랜덤 색상으로 게시되었습니다!`);
+    });
+
+    // 개별 작성 폼용 [✨ 1개 자동 추천] 버튼 (기존 보드 + 직전 추천 문구 중복 차단)
+    document.getElementById('ai-single-suggest-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('ai-single-suggest-btn');
+      const mood = document.getElementById('letter-mood').value;
+      const textarea = document.getElementById('letter-content');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 추천 중...';
+
+      try {
+        const currentVal = textarea.value.trim();
+        const extraExisting = [
+          ...Array.from(aiRecentShownTexts),
+          ...(currentVal ? [currentVal] : []),
+        ];
+        const checker = buildExistingLetterChecker(extraExisting);
+        const existingTextsForPrompt = [
+          ...state.letters.map(l => l.content || ''),
+          ...extraExisting,
+        ].filter(Boolean);
+
+        const rawItems = await callGeminiLetterGenerator({
+          mood,
+          tone: '다정한 반말',
+          count: 1,
+          keyword: '',
+          existingTexts: existingTextsForPrompt,
+        });
+
+        let chosen = null;
+        if (rawItems && rawItems.length > 0) {
+          chosen = rawItems.find(item => !isDuplicateOrSimilarLetter(item.content, checker, false)) || null;
+        }
+        if (!chosen) {
+          const fallback = getUniqueFallbackLetters(mood, '다정한 반말', 1, checker);
+          chosen = fallback[0];
+        }
+
+        if (chosen) {
+          aiRecentShownTexts.add(chosen.content);
+          textarea.value = chosen.content;
+          textarea.focus();
+        }
+        showToast('기존 보드와 겹치지 않는 새 문구를 추천했습니다! 💌');
+      } catch (err) {
+        console.error('Single suggest error:', err);
+        const checker = buildExistingLetterChecker(Array.from(aiRecentShownTexts));
+        const fallback = getUniqueFallbackLetters(mood, '다정한 반말', 1, checker);
+        if (fallback[0]) {
+          aiRecentShownTexts.add(fallback[0].content);
+          textarea.value = fallback[0].content;
+          textarea.focus();
+        }
+        showToast('추천 문구를 입력창에 채웠습니다! 💌');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ 1개 자동 추천';
+      }
+    });
+
+    // 행사 아이디어 폼 & 필터
+    document.getElementById('idea-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await dbAdd('ideas', {
+        title: document.getElementById('idea-title').value.trim(),
+        desc: document.getElementById('idea-desc').value.trim(),
+        prep: document.getElementById('idea-prep').value.trim(),
+        author: document.getElementById('idea-author').value.trim() || state.myIdentity || '선생님',
+        status: document.getElementById('idea-status').value,
+        likes: 1,
+      });
+      e.target.reset();
+      applyIdentityToInputs();
+      showToast('새 아이디어가 등록되었습니다! 💡');
+    });
+    document.querySelectorAll('.idea-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ideaFilter = btn.dataset.ideaFilter;
+        document.querySelectorAll('.idea-filter-btn').forEach(b => {
+          b.className = 'idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-snow-warm text-gray-700';
+        });
+        btn.className = 'idea-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pine text-white';
+        renderIdeas();
+      });
+    });
+    document.getElementById('idea-sort').addEventListener('change', (e) => {
+      state.ideaSort = e.target.value;
+      renderIdeas();
+    });
+
+    // 범용 수정 모달
+    function openGenericModal(type, id, title, l1, v1, l2, v2, l3, v3) {
+      document.getElementById('generic-modal-title').textContent = title;
+      document.getElementById('generic-type').value = type;
+      document.getElementById('generic-id').value = id;
+      document.getElementById('gen-wrap-1').classList.toggle('hidden', !l1);
+      if (l1) { document.getElementById('gen-label-1').textContent = l1; document.getElementById('gen-input-1').value = v1; }
+      document.getElementById('gen-wrap-2').classList.toggle('hidden', !l2);
+      if (l2) { document.getElementById('gen-label-2').textContent = l2; document.getElementById('gen-input-2').value = v2; }
+      document.getElementById('gen-wrap-3').classList.toggle('hidden', !l3);
+      if (l3) { document.getElementById('gen-label-3').textContent = l3; document.getElementById('gen-input-3').value = v3; }
+      window.openModal('generic-modal');
+    }
+    document.getElementById('generic-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('generic-type').value;
+      const id = document.getElementById('generic-id').value;
+      const v1 = document.getElementById('gen-input-1').value.trim();
+      const v2 = document.getElementById('gen-input-2').value.trim();
+      const v3 = document.getElementById('gen-input-3').value.trim();
+      if (type === 'checklist') await dbUpdate('checklist', id, { title: v1, owner: v3 });
+      else if (type === 'letters') await dbUpdate('letters', id, { content: v2, author: v3 });
+      else if (type === 'ideas') await dbUpdate('ideas', id, { title: v1, desc: v2, prep: v3 });
+      window.closeModal('generic-modal');
+      showToast('수정 내용이 실시간 반영되었습니다.');
+    });
+
+    // =========================================================
+    // 상단 알전구 가랜드 생성 & ON/OFF 토글
+    // =========================================================
+    const lightsBar = document.getElementById('fairy-lights-bar');
+    const bulbColors = ['bulb-red', 'bulb-gold', 'bulb-green', 'bulb-blue'];
+    let lightsEnabled = true;
+    let lastBulbCount = 0;
+
+    function buildFairyLights() {
+      const count = Math.max(14, Math.floor(window.innerWidth / 56));
+      if (count === lastBulbCount) return;
+      lastBulbCount = count;
+      lightsBar.innerHTML = '<div class="fairy-wire"></div>' + Array.from({ length: count }, (_, i) =>
+        `<div class="bulb ${bulbColors[i % bulbColors.length]}"></div>`
+      ).join('');
+    }
+    buildFairyLights();
+
+    document.getElementById('toggle-lights-btn').addEventListener('click', () => {
+      lightsEnabled = !lightsEnabled;
+      lightsBar.classList.toggle('lights-off', !lightsEnabled);
+      document.getElementById('lights-btn-text').textContent = lightsEnabled ? '전구 ON' : '전구 OFF';
+    });
+
+    // =========================================================
+    // 진짜 6각 눈 결정 & 눈꽃 & 별눈송이 순수 벡터 애니메이션 (깜빡임 제거)
+    // =========================================================
+    // 순수 CSS SVG 눈 결정 & 눈꽃 & 별눈송이 생성 (Canvas 루프 완전 제거)
+    // =========================================================
+    const snowLayer = document.getElementById('snow-layer');
+    let snowEnabled = true;
+
+    const SNOW_SVGS = [
+      // 1. 6각 기하학 눈 결정
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="100%" height="100%"><path d="M12 2v20M3.34 7l17.32 10M20.66 7L3.34 17M10 4.5L12 6.5L14 4.5M10 19.5L12 17.5L14 19.5M4.5 9.8L7.2 9.2L6.8 6.5M19.5 14.2L16.8 14.8L17.2 17.5M19.5 9.8L16.8 9.2L17.2 6.5M4.5 14.2L7.2 14.8L6.8 17.5"/></svg>`,
+      // 2. 6잎 눈꽃
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" width="100%" height="100%"><g transform="translate(12,12)"><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(0)"/><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(60)"/><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(120)"/><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(180)"/><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(240)"/><path d="M0,0 Q3,-5 0,-10 Q-3,-5 0,0" transform="rotate(300)"/></g></svg>`,
+      // 3. 8각 별 눈송이
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="100%" height="100%"><path d="M12 2v20M2 12h20M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>`
+    ];
+
+    function buildSnowflakes() {
+      const count = 18;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const left = ((i + 0.4) * (100 / count) + (Math.random() * 3 - 1.5)).toFixed(1);
+        const size = Math.round(14 + (i % 4) * 3); // 14~23px
+        const fallDur = (12 + (i % 5) * 2.2 + Math.random() * 2).toFixed(1);
+        const swayDur = (3.5 + (i % 3) * 1.1).toFixed(1);
+        const delay = -(Math.random() * 16).toFixed(1);
+        const color = i % 5 === 0 ? 'rgba(235, 160, 20, 0.42)' : 'rgba(130, 188, 232, 0.48)';
+        const svg = SNOW_SVGS[i % SNOW_SVGS.length];
+
+        html += `
+          <div class="snowflake-wrap" style="left:${left}%; width:${size}px; height:${size}px; color:${color}; animation-duration:${fallDur}s; animation-delay:${delay}s;">
+            <span class="snowflake-spin" style="animation-duration:${swayDur}s;">${svg}</span>
+          </div>
+        `;
+      }
+      snowLayer.innerHTML = html;
+    }
+
+    // 리사이즈 이벤트 디바운스 처리 (전구 개수만 조정)
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        buildFairyLights();
+      }, 200);
+    });
+
+    document.getElementById('toggle-snow-btn').addEventListener('click', () => {
+      snowEnabled = !snowEnabled;
+      snowLayer.classList.toggle('snow-off', !snowEnabled);
+      document.getElementById('snow-btn-text').textContent = snowEnabled ? '눈송이 ON' : '눈송이 OFF';
+    });
+
+    // 앱 시작
+    window.addEventListener('load', () => {
+      updateDDay();
+      initIdentity();
+      buildSnowflakes();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
